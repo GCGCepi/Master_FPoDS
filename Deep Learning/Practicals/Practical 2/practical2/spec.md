@@ -143,4 +143,4 @@ One code cell after the template's pitfall list, checking over every run in `RUN
 - [x] FR8–FR9: both experiments with tables, plots and interpretations.
 - [x] FR10: notes under the five questions.
 - [x] FR11: six checks pass with the short output; the deliverables checklist ticked (including the low-data ablation), except the written answers.
-- [x] `spec.md`, `architecture.md` and `tasks.md` describe the code that was written; changes are recorded in `log.md`.
+- [ ] `spec.md`, `architecture.md` and `tasks.md` describe the code that was written; changes are recorded in `log.md`.
