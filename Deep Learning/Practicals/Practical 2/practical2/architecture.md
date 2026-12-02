@@ -40,10 +40,10 @@ Functions that are differentiated or jitted are pure: no side effects, no in-pla
 | 4. Data | 4.0 configuration and keys · 4.1 generator · 4.2 sanity plot · 4.3 split, normalization and the shifted test set | `CONFIG`, `run_key`, `data_key`, `generate_data`, `make_dataset`, `DATA`, `DATA_SHIFT`, `seq_ids` |
 | 5. Baseline | Backbone and baseline, with the hidden-state check | `LSTMBackbone`, `ConventionalLSTM`, `n_parameters` |
 | 6. Our model | Short notes on Options 2 and 3 (no code) · Option 4 · the uniform interface (own cell) | `ResidualCorrectionLSTM`, `build_model` |
-| 7. Training | Training functions · runs and cache · main runs · loss curves · conclusion | `make_train_step` (given), `make_batch`, `make_loss_fn`, `make_val_fn`, `train_model`, `run_experiment`, `run_cached`, `RUNS`, `RESULTS`, `plot_losses`, `LABELS`, `COLORS` |
+| 7. Training | Training functions · runs and cache · main runs · loss curves · conclusion | `make_train_step` (given), `make_batch`, `make_loss_fn`, `make_val_fn`, `train_model`, `run_experiment`, `run_cached`, `RUNS`, `RESULTS`, `plot_losses` |
 | 8. Metrics and comparison | Metrics and main table · Option 4 diagnostics · comparison plots · cold-spell table · interpretation | `compute_metrics`, `violation_share`, `evaluate`, `EVAL`, `plot_comparison`, `COLD` |
 | 8E. Extended experiments | Intro · 8E.1 penalty on δ · 8E.2 low-data ablation | `print_table`, `select_mu`, `MU_RESULTS`, `MU_CHOSEN`, `LOW_DATA`, `LOW_RESULTS`, `N_SIZES`, `LOW_EVAL` |
-| 9. Reflection | A notes cell between each question and its (empty) answer cell | — |
+| 9. Reflection | Notes under each question | — |
 | 11. Before you submit | Template text · final checks · checklist ticked | `BUNDLES`, `STORED` |
 
 ## 4. Components
@@ -129,7 +129,7 @@ Section 7 is written for reading the results: complete functions, short explanat
 
 **Cell 2 — runs and cache:**
 
-- `run_experiment(name, kind, data, mu=0.0, eval_sets=None, seed=CONFIG["seed"])` → dict: `train_loss`, `val_loss` (300,), `best_epoch`, `time` (s, includes compilation), `n_params`, `kind`, `mu`, `test_m_pred`, and when the model has them `test_c_hat`, `test_delta`; for each bundle in `eval_sets` the same with its prefix (`shift_…`). Keys: `k_init, k_train = jax.random.split(run_key(name, seed))`. Trained parameters are not kept.
+- `run_experiment(name, kind, data, mu=0.0, eval_sets=None, seed=CONFIG["seed"])` → dict: `train_loss`, `val_loss` (300,), `best_epoch`, `time` (s, includes compilation), `n_params`, `test_m_pred`, and when the model has them `test_c_hat`, `test_delta`; for each bundle in `eval_sets` the same with its prefix (`shift_…`). Keys: `k_init, k_train = jax.random.split(run_key(name, seed))`. Trained parameters are not kept.
 - `run_cached(name, kind, data, mu=0.0, eval_sets=None, seed=CONFIG["seed"])` → the same dict, loaded from `results/<name>.npz` if it exists and `CONFIG["use_cache"]`, otherwise computed and saved. It records `RUNS[name] = {"kind": kind, "tag": data["tag"], "mu": mu, "seed": seed}` and prints one line: `<name>: computed` or `<name>: loaded from cache`.
 - `eval_sets={"shift": DATA_SHIFT}` is passed only by the two main runs.
 
