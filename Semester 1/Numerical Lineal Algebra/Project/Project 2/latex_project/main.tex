@@ -1,0 +1,128 @@
+% !TEX root = main.tex
+% Project 2 - Numerical Linear Algebra: SVD applications
+% Style: defs.tex (unchanged). English layer added below.
+\PassOptionsToPackage{english}{babel} % defs.tex loads babel[catalan]; make English available too
+\input{defs}
+
+%% ---- English layer on top of defs.tex (same look as the Catalan environments) ----
+\selectlanguage{english}
+
+\theoremstyle{break}\theoremsymbol{\(\sslash\)}\theoremheaderfont{\bfseries}\theorembodyfont{\upshape}\theoremprework{\vspace{1.5mm}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\theoremsymbol{\ensuremath{\square}}
+\newtheorem*{pf}{Proof}
+
+%% ---- Code listings with a tag (the folder code/<tag>/ has the same name) ----
+\usepackage{listings}
+\lstset{language=Python, basicstyle=\ttfamily\fontsize{8}{9.4}\selectfont, emptylines=1, aboveskip=6pt, belowskip=0pt, keywordstyle=\color{moradotamoradota}\bfseries,
+    commentstyle=\color{gray}\itshape, stringstyle=\color{OliveGreen}, showstringspaces=false,
+    numbers=left, numberstyle=\tiny\color{gray}, numbersep=6pt, breaklines=true, frame=single,
+    framerule=0.3pt, rulecolor=\color{gray}, xleftmargin=-1.5cm, linewidth=\dimexpr\linewidth+1cm\relax, framexleftmargin=0pt}
+% \codelisting{tag}{path to file}: listing in place, with the tag as its title (folder code/<tag>/)
+\newcommand{\codelisting}[2]{\lstinputlisting[title={\textbf{Code tag:} \texttt{#1} \quad (folder \texttt{code/#1/})}]{#2}}
+
+\title{Project 2}
+\author{Guillem Calvo}
+\date{3 December 2026}
+
+\begin{document}
+
+%% ---- Title page ----
+\pagenumbering{roman}
+\begin{titlepage}
+\centering
+\vspace*{4cm}
+\rule{\textwidth}{0.07cm}\\[0.4cm]
+{\Huge \bfseries Project 2}\\[0.4cm]
+\rule{\textwidth}{0.07cm}\\[2cm]
+{\Large Numerical Linear Algebra}\\[2.5cm]
+{\Large Guillem Calvo}\\[0.4cm]
+{\large UB id: 23500820}\\[2cm]
+{\large 3 December 2026}
+\vfill
+\end{titlepage}
+
+\newpage
+\pagenumbering{arabic}
+
+\section{Introduction}
+\label{sec:intro}
+
+In this project I will discuss three common applications of the singular value decomposition (SVD): the least squares problem, graphics compression and principal component analysis (PCA). Given a matrix \(A \in \mathbb{R}^{m \times n}\), its SVD factors it as \(A = U \Sigma V^{T}\), where \(U\) and \(V\) are orthogonal matrices and \(\Sigma\) is diagonal with the singular values \(\sigma_{1} \geq \sigma_{2} \geq \dots \geq 0\) in its diagonal. Even though this is a single factorization, the information that it provides, the rank of \(A\), orthonormal bases of its fundamental subspaces and a way of measuring how much each direction contributes to \(A\), is what makes it useful in problems that look, at first sight, quite different.
+
+In Section~\ref{sec:ls} we will see how the SVD gives the solution of minimum norm of the least squares problem, even when the matrix is rank deficient, and we will compare it with the solution obtained through the QR factorization. In Section~\ref{sec:compression} we will use the fact that truncating the SVD gives the best low rank approximation of a matrix to compress images. Finally, in Section~\ref{sec:pca} we will use the SVD to compute the principal components of a data set without having to form the covariance matrix, which is numerically unstable, and we will decide how many components are needed to explain each of the data sets.
+
+All the code that I have used, together with the results that it produces, is included in the folder \texttt{code} that accompanies this report, organized in one subfolder for each of the three sections.
+
+\section{Least squares problem}
+\label{sec:ls}
+
+\subsection{Introduction: the LS problem via the SVD}
+
+In this section I will present how the least squares (LS) problem can be solved using the singular value decomposition (SVD), explaining why it is a good choice when the matrix of the problem is close to being rank deficient, and which of all the possible solutions we choose to work with.
+
+Let \(A \in \mathbb{R}^{m \times n}\) and \(b \in \mathbb{R}^{m}\). The LS problem consists in finding a vector \(x \in \mathbb{R}^{n}\) that minimizes the residual
+\[
+    \|Ax - b\|_{2}.
+\]
+In general \(b \notin \text{Im}(A)\), so the system \(Ax = b\) has no solution and we can only expect to get as close to \(b\) as possible. Geometrically, the point of \(\text{Im}(A)\) closest to \(b\) is its orthogonal projection onto \(\text{Im}(A)\), hence \(x\) is a solution of the LS problem if and only if \(Ax = P_{\text{Im}(A)}\, b\), where \(P_{V}\) denotes the orthogonal projector onto a subspace \(V\). When \(A\) has full column rank this solution is unique and it is given by the normal equations \(A^{T}A x = A^{T}b\), which can be solved with the Cholesky factorization, or, in a more stable way, with the QR factorization of \(A\). However, in the situations we are interested in, \(A\) may be rank deficient or very close to being so, for instance when some of the columns of the data matrix are almost linearly dependent. Then the normal equations are unstable, since the condition number of \(A^{T}A\) is the square of the one of \(A\), and the solution is no longer unique: if \(x_{0}\) is a solution, so is \(x_{0} + y\) for any \(y \in \text{Ker}(A)\).
+
+The SVD gives a way of dealing with both problems at the same time. Let \(r = \text{rank}(A)\) and let
+\[
+    A = U_{r} \Sigma_{r} V_{r}^{T}
+\]
+be its reduced SVD, where \(U_{r} \in \mathbb{R}^{m \times r}\) and \(V_{r} \in \mathbb{R}^{n \times r}\) have orthonormal columns and \(\Sigma_{r} = \text{diag}(\sigma_{1}, \dots, \sigma_{r})\) with \(\sigma_{1} \geq \dots \geq \sigma_{r} > 0\).
+
+\begin{definition}[Moore--Penrose pseudoinverse]
+    The \emph{pseudoinverse} of \(A\) is the matrix \(A^{+} = V_{r} \Sigma_{r}^{-1} U_{r}^{T} \in \mathbb{R}^{n \times m}\).
+\end{definition}
+
+From \(U_{r}^{T}U_{r} = V_{r}^{T}V_{r} = \boldsymbol{1}_{r}\) we obtain that
+\[
+    AA^{+} = U_{r}U_{r}^{T}, \qquad A^{+}A = V_{r}V_{r}^{T},
+\]
+which are symmetric matrices with square equal to themselves, that is, orthogonal projectors. Since the columns of \(U_{r}\) are a basis of \(\text{Im}(A)\) and the columns of \(V_{r}\) are a basis of \(\text{Ker}(A)^{\perp}\), we get the two properties we will use:
+\[
+    P_{\text{Im}(A)} = AA^{+}, \qquad P_{\text{Ker}(A)} = \boldsymbol{1}_{n} - A^{+}A.
+\]
+
+\begin{proposition}
+    The vector \(x = A^{+}b\) is the solution of the LS problem with minimum 2-norm, and every solution is of the form \(x = A^{+}b + (\boldsymbol{1}_{n} - A^{+}A)\,w\) with \(w \in \mathbb{R}^{n}\).
+\end{proposition}
+
+\begin{pf}
+    A vector \(x\) solves the LS problem if and only if \(Ax = AA^{+}b\), that is, \(A(x - A^{+}b) = 0\), which means that \(x - A^{+}b \in \text{Ker}(A)\). Since \(\boldsymbol{1}_{n} - A^{+}A\) is the projector onto \(\text{Ker}(A)\), this holds exactly when \(x = A^{+}b + (\boldsymbol{1}_{n} - A^{+}A)w\) for some \(w\). Now \(A^{+}b = V_{r}(\Sigma_{r}^{-1}U_{r}^{T}b) \in \text{Im}(V_{r}) = \text{Ker}(A)^{\perp}\), so the two summands are orthogonal and by Pythagoras
+    \[
+        \|x\|_{2}^{2} = \|A^{+}b\|_{2}^{2} + \|(\boldsymbol{1}_{n} - A^{+}A)w\|_{2}^{2} \geq \|A^{+}b\|_{2}^{2},
+    \]
+    with equality if and only if \((\boldsymbol{1}_{n} - A^{+}A)w = 0\), in particular for \(w = 0\).
+\end{pf}
+
+Hence the algorithm for solving the LS problem with the SVD is straightforward: compute the reduced SVD of \(A\) and set
+\[
+    x_{LS} = V_{r} \Sigma_{r}^{-1} U_{r}^{T} b,
+\]
+which in practice means computing \(c = U_{r}^{T}b\), dividing each coordinate by the corresponding \(\sigma_{i}\) and multiplying by \(V_{r}\).
+
+The main difficulty is that, in floating-point arithmetic, the rank is not a continuous quantity: a perturbation of the size of the machine precision turns a zero singular value into a tiny nonzero one, and dividing by it produces an enormous and meaningless solution. Indeed, if \(b\) changes to \(b + \delta b\) then \(x\) changes to \(x + \delta x\) with \(\|\delta x\|_{2} \leq \|\delta b\|_{2}/\sigma_{r}\), so the problem is well conditioned only if the smallest singular value we keep is not too small. To avoid this we fix a tolerance \(\text{tol} > 0\), at least of the size of \(\varepsilon \|A\|_{2}\) with \(\varepsilon\) the machine precision, and we regard as zero every singular value \(\sigma_{i} < \text{tol}\), which amounts to replacing \(A\) by a nearby matrix of lower rank. The SVD is backward stable, so this truncated version is the one that will be used in the code.
+
+
+\subsection{Code: SVD solver and comparison with QR}
+
+The code below implements the three solvers that are compared in this section: the minimum norm solution through the truncated SVD (\texttt{svd\_ls}), the solution of the full rank problem through the thin QR factorization (\texttt{qr\_ls}), and the basic solution of the rank deficient problem through QR with column pivoting (\texttt{qr\_piv\_ls}), as in the previous practical on the QR factorization. It is then applied to \texttt{datafile.csv}, as a polynomial fit of degrees 2 and 8, and to \texttt{datafile2.csv}. The script, the data, and the files it produces (\texttt{results.txt}, \texttt{fit\_datafile.png} and \texttt{solutions\_datafile2.csv}) are in the folder named after the tag.
+
+\codelisting{ls\_svd}{code/ls_svd/ls_svd.py}
+
+\section{Graphics compression}
+\label{sec:compression}
+
+\section{Principal component analysis (PCA)}
+\label{sec:pca}
+
+\end{document}
