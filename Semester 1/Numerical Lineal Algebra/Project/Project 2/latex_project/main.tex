@@ -32,6 +32,7 @@
 \date{3 December 2026}
 
 \begin{document}
+\selectlanguage{english}
 
 %% ---- Title page ----
 \pagenumbering{roman}
@@ -119,8 +120,146 @@ The code below implements the three solvers that are compared in this section: t
 
 \codelisting{ls\_svd}{code/ls_svd/ls_svd.py}
 
+\subsection{Results for the data sets of the previous practical}
+
+Everything in this subsection comes from running the code with tag \texttt{ls\_svd}; the complete output is in \texttt{code/ls\_svd/results.txt}.
+
+\subsubsection*{The data set \texttt{datafile.csv}}
+
+The file contains \(500\) points \((x_{i}, y_{i})\), and the problem is to fit a polynomial to them, so \(A\) is the Vandermonde matrix of the \(x_{i}\) and \(b = (y_{i})\). A quadratic polynomial is enough: the residual of the LS problem is \(10.881\) for degree \(2\) and it only decreases to \(10.845\) for degree \(8\). Table~\ref{tab:deg2} shows the solution for degree \(2\), which is the same for the three methods that I have used (SVD, QR and, only as a reference, the normal equations solved with the Cholesky factorization), with \(\kappa_{2}(A) \approx 2.3 \cdot 10^{2}\).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\hline
+ & \(\|Ax - b\|_{2}\) & relative difference with SVD \\
+\hline
+SVD & \(10.8808284\) & -- \\
+QR & \(10.8808284\) & \(1.6 \cdot 10^{-14}\) \\
+Normal equations & \(10.8808284\) & \(9.9 \cdot 10^{-13}\) \\
+\hline
+\end{tabular}
+\caption{Polynomial of degree \(2\) for \texttt{datafile.csv}. The coefficients of \(1, x, x^{2}\) are \(0.2000\), \(1.3109\) and \(0.9893\) for all the methods.}
+\label{tab:deg2}
+\end{table}
+
+For a higher degree the differences between the methods appear. For degree \(8\) the condition number of \(A\) is \(\kappa_{2}(A) \approx 6.5 \cdot 10^{9}\), and Table~\ref{tab:deg8} shows that the three methods still reach the same residual (they agree in the first \(10\) digits), but the solutions are not equally accurate: the QR solution differs from the SVD one in a relative \(10^{-9}\), while the normal equations have lost about five more digits, which is what we expect since forming \(A^{T}A\) squares the condition number. The solution of the SVD agrees with the reference of \texttt{numpy} (which also uses the SVD) up to \(3.6 \cdot 10^{-14}\).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\hline
+ & \(\|Ax - b\|_{2}\) & relative difference with SVD \\
+\hline
+SVD & \(10.84549900434\) & -- \\
+QR & \(10.84549900435\) & \(9.8 \cdot 10^{-10}\) \\
+Normal equations & \(10.84549900440\) & \(6.3 \cdot 10^{-5}\) \\
+\hline
+\end{tabular}
+\caption{Polynomial of degree \(8\) for \texttt{datafile.csv}, with \(\kappa_{2}(A) \approx 6.5 \cdot 10^{9}\).}
+\label{tab:deg8}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{code/ls_svd/fit_datafile.png}
+\caption{Data of \texttt{datafile.csv} and the polynomials of degree \(2\) and \(8\) obtained with the SVD. Both curves are almost the same on the range of the data.}
+\label{fig:fit}
+\end{figure}
+
+\subsubsection*{The data set \texttt{datafile2.csv}}
+
+Here \(A \in \mathbb{R}^{15 \times 11}\) is the matrix formed by the first \(11\) columns of the file and \(b\) is the last one. This matrix is rank deficient: the first two columns are equal, and the singular values show it clearly, since the tenth one is \(\sigma_{10} \approx 8.3 \cdot 10^{-8}\) and the eleventh one is \(\sigma_{11} \approx 9.4 \cdot 10^{-17}\), nine orders of magnitude smaller. With the tolerance \(\text{tol} = \max(m,n)\, \varepsilon\, \sigma_{1} \approx 2 \cdot 10^{-14}\) the numerical rank is \(r = 10\), and QR with column pivoting also detects rank \(10\). Therefore the LS problem has infinitely many solutions and the two methods choose different ones:
+
+\begin{itemize}
+    \item the SVD gives the solution of minimum norm \(x = A^{+}b\), and
+    \item QR with pivoting gives a basic solution, where the component that corresponds to the column that is not used is set to \(0\).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\hline
+ & \(\|Ax - b\|_{2}\) & \(\|x\|_{2}\) \\
+\hline
+SVD (minimum norm) & \(1.149597895999\) & \(4.774736287542 \cdot 10^{6}\) \\
+QR with pivoting (basic) & \(1.149597896016\) & \(4.774736287547 \cdot 10^{6}\) \\
+\hline
+\end{tabular}
+\caption{Solutions of the rank deficient problem \texttt{datafile2.csv}.}
+\label{tab:df2}
+\end{table}
+
+Both solutions have the same residual and the nine last components agree, but \(\|x_{SVD} - x_{QR}\|_{2} = 11.74\). The difference is only in the first two components, \((8.3023,\, 8.3038)\) for the SVD and \((16.6061,\, 0)\) for QR: they have the same sum, and the difference \(x_{QR} - x_{SVD}\) is a multiple of \((1, -1, 0, \dots, 0)^{T}\), which is in \(\text{Ker}(A)\) (indeed \(\|A(x_{QR} - x_{SVD})\|_{2} = 3.3 \cdot 10^{-10}\)). As expected from Section~\ref{sec:ls}, the SVD solution is orthogonal to the kernel (the cosine of the angle with the difference is \(7.6 \cdot 10^{-7}\), so it is zero up to rounding) and it has the smaller norm, although the norms are so close because both are dominated by the large entries of the other components.
+
+Finally, the tolerance is essential. If I do not truncate the singular values (\(\text{tol} = 0\)) the computation divides by \(\sigma_{11} \approx 10^{-17}\) and obtains \(\|x\|_{2} \approx 8.2 \cdot 10^{15}\) and a residual of \(9.58\), instead of \(1.15\). Even with the truncation, the solution has entries of the order of \(10^{6}\), which is a consequence of the condition number \(\sigma_{1}/\sigma_{10} \approx 7.5 \cdot 10^{7}\) of the part of the matrix that is kept.
+
+\subsection{A data set with infinitely many solutions}
+
+To show that the LS problem can have more than one solution when \(A\) is rank deficient, I have constructed a small example. Let
+\[
+    A = \begin{pmatrix} 1 & 0 & 4 \\ 4 & 4 & 0 \\ -1 & -2 & 4 \end{pmatrix}, \qquad b = \begin{pmatrix} 1 \\ 1 \\ 2 \end{pmatrix}.
+\]
+The third column of \(A\) is \(4\) times the first one minus \(4\) times the second one, so \(\text{rank}(A) = 2\) (its singular values are approximately \(6.41\), \(5.38\) and \(0\)) and \(\text{Ker}(A) = \text{span}\{k\}\) with \(k = (4, -4, -1)^{T}\). The image of \(A\) is spanned by \((1,4,-1)^{T}\) and \((0,4,-2)^{T}\), and \(b\) does not belong to it: the only combination that gives the first two coordinates of \(b\) is \((1,4,-1)^{T} - \tfrac{3}{4}(0,4,-2)^{T}\), whose third coordinate is \(\tfrac{1}{2} \neq 2\). Therefore \(Ax = b\) has no solution and we need the LS problem. The projection of \(b\) onto \(\text{Im}(A)\) is \(AA^{+}b = (5/3, 2/3, 4/3)^{T}\), so the minimum of the residual is \(\|b - AA^{+}b\|_{2} = 1\), and, as seen above, the solutions of the LS problem are exactly the vectors
+\[
+    x(t) = A^{+}b + t\,k = \frac{1}{198}\begin{pmatrix} 26 \\ 7 \\ 76 \end{pmatrix} + t \begin{pmatrix} 4 \\ -4 \\ -1 \end{pmatrix}, \qquad t \in \mathbb{R}.
+\]
+All of them have the same residual \(1\), but, since \(A^{+}b\) is orthogonal to \(k\), their norms are \(\|x(t)\|_{2}^{2} = \tfrac{197}{1188} + 33t^{2}\), which is minimal for \(t = 0\). Hence the solution of minimum norm is \(x = A^{+}b = (13/99, 7/198, 38/99)^{T}\), with \(\|x\|_{2} \approx 0.4072\). The code below computes it with the SVD, checks the whole family for several values of \(t\), and verifies the exact fractions.
+
+\codelisting{ls\_multi}{code/ls_multi/ls_multi.py}
+
 \section{Graphics compression}
 \label{sec:compression}
+
+\subsection{The best low rank approximation: the Eckart--Young theorem}
+
+Let \(A \in \mathbb{R}^{m \times n}\) and let \(p = \min(m,n)\). For a matrix \(M\) I will write \(\sigma_{1}(M) \geq \sigma_{2}(M) \geq \dots \geq \sigma_{p}(M) \geq 0\) for its singular values, where the ones that are zero are included, and \(\sigma_{i} = \sigma_{i}(A)\). Recall that the norms that we are going to use only depend on the singular values: if \(M = U\Sigma V^{T}\) is an SVD, since \(U\) and \(V\) are orthogonal,
+\[
+    \|M\|_{2} = \sigma_{1}(M), \qquad \|M\|_{F}^{2} = \|\Sigma\|_{F}^{2} = \sum_{i=1}^{p} \sigma_{i}(M)^{2}.
+\]
+Let \(A = U\Sigma V^{T} = \sum_{i=1}^{p} \sigma_{i}\, u_{i}v_{i}^{T}\) be an SVD of \(A\), and, for \(0 \leq k < p\), let
+\[
+    A_{k} = \sum_{i=1}^{k} \sigma_{i}\, u_{i}v_{i}^{T}
+\]
+be the matrix obtained by truncating the SVD after the first \(k\) terms (with \(A_{0} = 0\)). Clearly \(\text{rank}(A_{k}) \leq k\).
+
+\begin{theorem}[Eckart--Young]
+    Let \(A \in \mathbb{R}^{m \times n}\), \(0 \leq k < \min(m,n)\), and let \(B \in \mathbb{R}^{m \times n}\) be any matrix with \(\text{rank}(B) \leq k\). Then \(\|A - B\|_{2} \geq \|A - A_{k}\|_{2} = \sigma_{k+1}\) and \(\|A - B\|_{F} \geq \|A - A_{k}\|_{F} = \bigl(\sum_{i=k+1}^{p} \sigma_{i}^{2}\bigr)^{1/2}\). In other words, \(A_{k}\) is a best approximation of rank at most \(k\) to \(A\), both in the 2-norm and in the Frobenius norm.
+\end{theorem}
+
+\begin{pf}[of the 2-norm statement]
+    First, \(A - A_{k} = \sum_{i=k+1}^{p} \sigma_{i}\, u_{i}v_{i}^{T} = U\,\text{diag}(0, \dots, 0, \sigma_{k+1}, \dots, \sigma_{p})\,V^{T}\), so its singular values are \(\sigma_{k+1} \geq \dots \geq \sigma_{p}\) (and zeros) and \(\|A - A_{k}\|_{2} = \sigma_{k+1}\).
+
+    Now let \(B\) have rank at most \(k\). Then \(\dim \text{Ker}(B) \geq n - k\) by the rank-nullity theorem. Let \(W = \text{span}\{v_{1}, \dots, v_{k+1}\}\), which has dimension \(k+1\). Since \((n - k) + (k + 1) = n + 1 > n\), the subspaces \(\text{Ker}(B)\) and \(W\) have a nonzero intersection, and we can take \(z \in \text{Ker}(B) \cap W\) with \(\|z\|_{2} = 1\). Write \(z = \sum_{i=1}^{k+1} c_{i} v_{i}\), so that \(\sum_{i=1}^{k+1} c_{i}^{2} = 1\). As \(Bz = 0\) and \(Av_{i} = \sigma_{i}u_{i}\) with the \(u_{i}\) orthonormal,
+    \[
+        \|A - B\|_{2}^{2} \geq \|(A - B)z\|_{2}^{2} = \|Az\|_{2}^{2} = \Bigl\| \sum_{i=1}^{k+1} c_{i}\sigma_{i} u_{i} \Bigr\|_{2}^{2} = \sum_{i=1}^{k+1} c_{i}^{2}\sigma_{i}^{2} \geq \sigma_{k+1}^{2} \sum_{i=1}^{k+1} c_{i}^{2} = \sigma_{k+1}^{2},
+    \]
+    where we have used that \(\sigma_{i} \geq \sigma_{k+1}\) for \(i \leq k+1\). Hence \(\|A - B\|_{2} \geq \sigma_{k+1} = \|A - A_{k}\|_{2}\).
+\end{pf}
+
+For the Frobenius norm we need the following inequality between the singular values of two matrices and of their sum, which is a consequence of the 2-norm statement that we have just proved.
+
+\begin{lemma}[Weyl]
+    Let \(X, Y \in \mathbb{R}^{m \times n}\) and let \(i, j \geq 1\) with \(i + j - 1 \leq p\). Then \(\sigma_{i+j-1}(X + Y) \leq \sigma_{i}(X) + \sigma_{j}(Y)\).
+\end{lemma}
+
+\begin{pf}
+    By the 2-norm statement of the theorem, applied to \(X\) and to \(Y\), the truncated SVDs \(X_{i-1}\) and \(Y_{j-1}\) satisfy \(\|X - X_{i-1}\|_{2} = \sigma_{i}(X)\) and \(\|Y - Y_{j-1}\|_{2} = \sigma_{j}(Y)\). The matrix \(C = X_{i-1} + Y_{j-1}\) has rank at most \((i - 1) + (j - 1) = i + j - 2\), so, applying again the 2-norm statement to \(X + Y\) (with \(k = i + j - 2\)), \(\sigma_{i+j-1}(X + Y) \leq \|X + Y - C\|_{2}\), and by the triangle inequality \(\|X + Y - C\|_{2} \leq \|X - X_{i-1}\|_{2} + \|Y - Y_{j-1}\|_{2} = \sigma_{i}(X) + \sigma_{j}(Y)\).
+\end{pf}
+
+\begin{pf}[of the Frobenius norm statement]
+    As before, \(A - A_{k} = U\,\text{diag}(0, \dots, 0, \sigma_{k+1}, \dots, \sigma_{p})\,V^{T}\), so \(\|A - A_{k}\|_{F}^{2} = \sum_{i=k+1}^{p} \sigma_{i}^{2}\).
+
+    Let \(B\) have rank at most \(k\). Then \(\sigma_{k+1}(B) = 0\), and applying the lemma to \(X = A - B\) and \(Y = B\) (so that \(X + Y = A\)) with \(j = k+1\), for \(i = 1, \dots, p - k\) we get \(\sigma_{i+k}(A) \leq \sigma_{i}(A - B) + \sigma_{k+1}(B) = \sigma_{i}(A - B)\). Both sides are nonnegative, so we can square the inequality and add it up:
+    \[
+        \|A - B\|_{F}^{2} = \sum_{i=1}^{p} \sigma_{i}(A - B)^{2} \geq \sum_{i=1}^{p-k} \sigma_{i}(A - B)^{2} \geq \sum_{i=1}^{p-k} \sigma_{i+k}^{2} = \sum_{i=k+1}^{p} \sigma_{i}^{2} = \|A - A_{k}\|_{F}^{2}.
+    \]
+    Taking square roots, \(\|A - B\|_{F} \geq \|A - A_{k}\|_{F}\).
+\end{pf}
+
+\begin{remark}
+    The theorem is what we need for compressing an image. If \(A\) is the matrix of the image, \(A_{k}\) is the closest matrix of rank \(k\), and it is determined by \(k(m + n + 1)\) numbers (the \(k\) singular values and the first \(k\) columns of \(U\) and \(V\)) instead of the \(mn\) entries of \(A\). Moreover, since \(\|A_{k}\|_{F}^{2} = \sum_{i=1}^{k} \sigma_{i}^{2}\), the proportion of the Frobenius norm of \(A\) that is captured by \(A_{k}\) is \(\|A_{k}\|_{F} / \|A\|_{F}\), and the error is \(\|A - A_{k}\|_{F}^{2} = \|A\|_{F}^{2} - \|A_{k}\|_{F}^{2}\).
+\end{remark}
 
 \section{Principal component analysis (PCA)}
 \label{sec:pca}
