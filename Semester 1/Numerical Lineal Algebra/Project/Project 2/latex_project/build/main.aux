@@ -7,18 +7,40 @@
 \providecommand\HyField@AuxAddToCoFields[2]{}
 \babel@aux{english}{}
 \babel@aux{catalan}{}
-\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
-\newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
+\babel@aux{english}{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Project structure}{1}{section.1}\protected@file@percent }
+\newlabel{sec:delivery}{{1}{1}{Project structure}{section.1}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {2}Least squares problem}{1}{section.2}\protected@file@percent }
 \newlabel{sec:ls}{{2}{1}{Least squares problem}{section.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Introduction: the LS problem via the SVD}{1}{subsection.2.1}\protected@file@percent }
-\@writefile{thm}{\contentsline {definition}{{Definition}{2.{1}}{Moore--Penrose pseudoinverse}}{2}{theorem.2.1}\protected@file@percent }
-\@writefile{thm}{\contentsline {proposition}{{Proposition}{2.{2}}{}}{2}{theorem.2.2}\protected@file@percent }
-\@writefile{thm}{\contentsline {pf}{{Proof}{1}{}}{2}{pf.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Code: SVD solver and comparison with QR}{3}{subsection.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}A data set with infinitely many solutions}{6}{subsection.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3}Graphics compression}{8}{section.3}\protected@file@percent }
-\newlabel{sec:compression}{{3}{8}{Graphics compression}{section.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4}Principal component analysis (PCA)}{8}{section.4}\protected@file@percent }
-\newlabel{sec:pca}{{4}{8}{Principal component analysis (PCA)}{section.4}{}}
-\gdef \@abspage@last{9}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Implementation: SVD solver and comparison with QR}{2}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Results for the data sets of the previous practical}{3}{subsection.2.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Polynomial of degree \(2\) for \texttt  {datafile.csv}. The coefficients of \(1, x, x^{2}\) are \(0.2000\), \(1.3109\) and \(0.9893\) for all the methods. The differences are those of the solution \(x\) with respect to the SVD one.}}{4}{table.caption.2}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{tab:deg2}{{1}{4}{Polynomial of degree \(2\) for \texttt {datafile.csv}. The coefficients of \(1, x, x^{2}\) are \(0.2000\), \(1.3109\) and \(0.9893\) for all the methods. The differences are those of the solution \(x\) with respect to the SVD one}{table.caption.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Data of \texttt  {datafile.csv} and the polynomial of degree \(2\) obtained with the SVD.}}{4}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:fit}{{1}{4}{Data of \texttt {datafile.csv} and the polynomial of degree \(2\) obtained with the SVD}{figure.caption.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Solutions of the rank deficient problem \texttt  {datafile2.csv}. The digits in which the two methods do not coincide are in bold.}}{5}{table.caption.5}\protected@file@percent }
+\newlabel{tab:df2}{{2}{5}{Solutions of the rank deficient problem \texttt {datafile2.csv}. The digits in which the two methods do not coincide are in bold}{table.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}A data set with infinitely many solutions}{6}{subsection.2.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Norm of the solutions \(x(t)\) of the LS problem. The minimum, marked in red, is the solution of minimum norm obtained with the SVD.}}{7}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:normt}{{2}{7}{Norm of the solutions \(x(t)\) of the LS problem. The minimum, marked in red, is the solution of minimum norm obtained with the SVD}{figure.caption.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Graphics compression}{7}{section.3}\protected@file@percent }
+\newlabel{sec:compression}{{3}{7}{Graphics compression}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}The best low rank approximation: the Eckart--Young theorem}{7}{subsection.3.1}\protected@file@percent }
+\@writefile{thm}{\contentsline {theorem}{{Theorem}{3.{1}}{Eckart--Young}}{8}{theorem.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Image compression}{8}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:imgcomp}{{3.2}{8}{Image compression}{subsection.3.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Seal (original file of \(113.1\) KB). The approximations capture \(96.74\%\), \(99.16\%\), \(99.57\%\), \(99.80\%\) and \(99.90\%\) of the Frobenius norm, respectively.}}{9}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:seal}{{3}{9}{Seal (original file of \(113.1\) KB). The approximations capture \(96.74\%\), \(99.16\%\), \(99.57\%\), \(99.80\%\) and \(99.90\%\) of the Frobenius norm, respectively}{figure.caption.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Street photograph (original file of \(810.0\) KB). The approximations capture \(96.64\%\), \(99.03\%\), \(99.51\%\), \(99.80\%\) and \(99.90\%\) of the Frobenius norm, respectively.}}{10}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:pic}{{4}{10}{Street photograph (original file of \(810.0\) KB). The approximations capture \(96.64\%\), \(99.03\%\), \(99.51\%\), \(99.80\%\) and \(99.90\%\) of the Frobenius norm, respectively}{figure.caption.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces \emph  {The Kiss} (original file of \(720.1\) KB). The approximations capture \(96.64\%\), \(99.00\%\), \(99.50\%\), \(99.80\%\) and \(99.90\%\) of the Frobenius norm, respectively.}}{11}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:kiss}{{5}{11}{\emph {The Kiss} (original file of \(720.1\) KB). The approximations capture \(96.64\%\), \(99.00\%\), \(99.50\%\), \(99.80\%\) and \(99.90\%\) of the Frobenius norm, respectively}{figure.caption.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Compression of the three images. The error is \(\|A - A_{k}\|_{F}/\|A\|_{F}\), the ratio is \(k(m+n+1)/(mn)\) and the last column is the size of the compressed JPEG file.}}{12}{table.caption.10}\protected@file@percent }
+\newlabel{tab:imgs}{{3}{12}{Compression of the three images. The error is \(\|A - A_{k}\|_{F}/\|A\|_{F}\), the ratio is \(k(m+n+1)/(mn)\) and the last column is the size of the compressed JPEG file}{table.caption.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Percentage of the Frobenius norm captured (left) and relative error (right) as a function of \(k\) for the three images.}}{13}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:capt}{{6}{13}{Percentage of the Frobenius norm captured (left) and relative error (right) as a function of \(k\) for the three images}{figure.caption.11}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Principal component analysis (PCA)}{13}{section.4}\protected@file@percent }
+\newlabel{sec:pca}{{4}{13}{Principal component analysis (PCA)}{section.4}{}}
+\gdef \@abspage@last{14}

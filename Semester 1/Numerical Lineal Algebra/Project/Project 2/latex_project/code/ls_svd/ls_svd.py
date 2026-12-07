@@ -57,7 +57,7 @@ def qr_piv_ls(A, b, tol=None):
 
 
 def report(name, A, b, x):
-    log(f"  {name:<22} ||Ax-b|| = {np.linalg.norm(A @ x - b):.12e}   ||x|| = {np.linalg.norm(x):.12e}")
+    log(f"  {name:<22} ||Ax-b|| = {np.linalg.norm(A @ x - b):.15e}   ||x|| = {np.linalg.norm(x):.12e}")
 
 
 # ---------------------------------------------------------------- datafile.csv
@@ -68,7 +68,7 @@ log("DATAFILE.CSV: polynomial fitting of 500 points (A = Vandermonde matrix)")
 log("=" * 78)
 fig, ax = plt.subplots(figsize=(6, 4))
 ax.plot(xd, yd, ".", ms=3, color="grey", label="data")
-for deg in (2, 8):
+for deg in (2,):
     A = np.vander(xd, deg + 1, increasing=True)
     b = yd
     xs, r, s = svd_ls(A, b)
@@ -87,11 +87,23 @@ for deg in (2, 8):
     report("Normal eq. (Cholesky)", A, b, xn)
     log(f"  coefficients SVD: {xs}")
     log(f"  coefficients QR : {xq}")
+    log(f"  ||x_SVD - x_QR||            = {np.linalg.norm(xs - xq):.3e}")
     log(f"  ||x_SVD - x_QR||/||x_SVD||  = {np.linalg.norm(xs - xq) / np.linalg.norm(xs):.3e}")
     log(f"  ||x_SVD - x_ref||/||x_ref|| = {np.linalg.norm(xs - xr) / np.linalg.norm(xr):.3e}   (numpy lstsq)")
+    log(f"  ||x_NE  - x_SVD||            = {np.linalg.norm(xn - xs):.3e}")
     log(f"  ||x_NE  - x_SVD||/||x_SVD|| = {np.linalg.norm(xn - xs) / np.linalg.norm(xs):.3e}")
     t = np.linspace(xd.min(), xd.max(), 400)
     ax.plot(t, np.vander(t, deg + 1, increasing=True) @ xs, label=f"SVD, degree {deg}")
+# is degree 2 enough? residual of the SVD fit for degrees 2, 3 and 4
+log("\nResidual of the SVD fit for increasing degree (is degree 2 enough?)")
+prev = None
+for deg in (2, 3, 4):
+    A = np.vander(xd, deg + 1, increasing=True)
+    xs, _, _ = svd_ls(A, yd)
+    res = np.linalg.norm(A @ xs - yd)
+    gain = "" if prev is None else f"   decrease with respect to degree {deg-1}: {100 * (prev - res) / prev:.3f} %"
+    log(f"  degree {deg}:  ||Ax-b|| = {res:.6f}{gain}")
+    prev = res
 ax.set_xlabel("x"); ax.set_ylabel("y"); ax.legend(); fig.tight_layout()
 fig.savefig("fit_datafile.png", dpi=200)
 

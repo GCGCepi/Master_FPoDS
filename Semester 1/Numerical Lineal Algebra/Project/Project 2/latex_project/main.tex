@@ -16,16 +16,17 @@
 \newtheorem{example}[theorem]{Example}
 \newtheorem{remark}[theorem]{Remark}
 \theoremsymbol{\ensuremath{\square}}
-\newtheorem*{pf}{Proof}
 
-%% ---- Code listings with a tag (the folder code/<tag>/ has the same name) ----
-\usepackage{listings}
-\lstset{language=Python, basicstyle=\ttfamily\fontsize{8}{9.4}\selectfont, emptylines=1, aboveskip=6pt, belowskip=0pt, keywordstyle=\color{moradotamoradota}\bfseries,
-    commentstyle=\color{gray}\itshape, stringstyle=\color{OliveGreen}, showstringspaces=false,
-    numbers=left, numberstyle=\tiny\color{gray}, numbersep=6pt, breaklines=true, frame=single,
-    framerule=0.3pt, rulecolor=\color{gray}, xleftmargin=-1.5cm, linewidth=\dimexpr\linewidth+1cm\relax, framexleftmargin=0pt}
-% \codelisting{tag}{path to file}: listing in place, with the tag as its title (folder code/<tag>/)
-\newcommand{\codelisting}[2]{\lstinputlisting[title={\textbf{Code tag:} \texttt{#1} \quad (folder \texttt{code/#1/})}]{#2}}
+%% ---- Running header (from page 2 on; the title page has no header) ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Guillem Calvo}
+\fancyhead[C]{Numerical Linear Algebra}
+\fancyhead[R]{Project 2}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\usepackage{subcaption} % sub-figures (only used in this file)
 
 \title{Project 2}
 \author{Guillem Calvo}
@@ -52,73 +53,41 @@
 \newpage
 \pagenumbering{arabic}
 
-\section{Introduction}
-\label{sec:intro}
-
-In this project I will discuss three common applications of the singular value decomposition (SVD): the least squares problem, graphics compression and principal component analysis (PCA). Given a matrix \(A \in \mathbb{R}^{m \times n}\), its SVD factors it as \(A = U \Sigma V^{T}\), where \(U\) and \(V\) are orthogonal matrices and \(\Sigma\) is diagonal with the singular values \(\sigma_{1} \geq \sigma_{2} \geq \dots \geq 0\) in its diagonal. Even though this is a single factorization, the information that it provides, the rank of \(A\), orthonormal bases of its fundamental subspaces and a way of measuring how much each direction contributes to \(A\), is what makes it useful in problems that look, at first sight, quite different.
+This project discusses three common applications of the singular value decomposition (SVD): the least squares problem, graphics compression and principal component analysis (PCA). Given a matrix \(A \in \mathbb{R}^{m \times n}\), its SVD factors it as \(A = U \Sigma V^{T}\), where \(U\) and \(V\) are orthogonal matrices and \(\Sigma\) is diagonal with the singular values \(\sigma_{1} \geq \sigma_{2} \geq \dots \geq 0\) in its diagonal. Even though this is a single factorization, the information that it provides, the rank of \(A\), orthonormal bases of its fundamental subspaces and a way of measuring how much each direction contributes to \(A\), is what makes it useful in problems that look, at first sight, quite different.
 
 In Section~\ref{sec:ls} we will see how the SVD gives the solution of minimum norm of the least squares problem, even when the matrix is rank deficient, and we will compare it with the solution obtained through the QR factorization. In Section~\ref{sec:compression} we will use the fact that truncating the SVD gives the best low rank approximation of a matrix to compress images. Finally, in Section~\ref{sec:pca} we will use the SVD to compute the principal components of a data set without having to form the covariance matrix, which is numerically unstable, and we will decide how many components are needed to explain each of the data sets.
 
-All the code that I have used, together with the results that it produces, is included in the folder \texttt{code} that accompanies this report, organized in one subfolder for each of the three sections.
+\section{Project structure}
+\label{sec:delivery}
+
+The delivery is a \texttt{.zip} file that contains this report (the PDF and the \LaTeX{} files that produce it, \texttt{main.tex} and \texttt{defs.tex}) and a folder called \texttt{code}. The code is not written in the report, every program has a \emph{tag}, and its files are in the subfolder of \texttt{code} with the same name. For instance, the program with tag \texttt{ls\_svd} is in \texttt{code/ls\_svd/}. Each subfolder contains the script, the data that it reads and the results that it produces (text files and figures), so that everything in the report can be reproduced by running the script of the corresponding tag.
 
 \section{Least squares problem}
 \label{sec:ls}
 
 \subsection{Introduction: the LS problem via the SVD}
 
-In this section I will present how the least squares (LS) problem can be solved using the singular value decomposition (SVD), explaining why it is a good choice when the matrix of the problem is close to being rank deficient, and which of all the possible solutions we choose to work with.
-
-Let \(A \in \mathbb{R}^{m \times n}\) and \(b \in \mathbb{R}^{m}\). The LS problem consists in finding a vector \(x \in \mathbb{R}^{n}\) that minimizes the residual
+Let \(A \in \mathbb{R}^{m \times n}\) and \(b \in \mathbb{R}^{m}\). In many situations, for instance when we fit a curve to many data points, the system \(Ax = b\) has more equations than unknowns and it has no exact solution. The least squares (LS) problem consists in finding the vector \(x \in \mathbb{R}^{n}\) that gets as close as possible to a solution, that is, the one that minimizes the residual
 \[
     \|Ax - b\|_{2}.
 \]
-In general \(b \notin \text{Im}(A)\), so the system \(Ax = b\) has no solution and we can only expect to get as close to \(b\) as possible. Geometrically, the point of \(\text{Im}(A)\) closest to \(b\) is its orthogonal projection onto \(\text{Im}(A)\), hence \(x\) is a solution of the LS problem if and only if \(Ax = P_{\text{Im}(A)}\, b\), where \(P_{V}\) denotes the orthogonal projector onto a subspace \(V\). When \(A\) has full column rank this solution is unique and it is given by the normal equations \(A^{T}A x = A^{T}b\), which can be solved with the Cholesky factorization, or, in a more stable way, with the QR factorization of \(A\). However, in the situations we are interested in, \(A\) may be rank deficient or very close to being so, for instance when some of the columns of the data matrix are almost linearly dependent. Then the normal equations are unstable, since the condition number of \(A^{T}A\) is the square of the one of \(A\), and the solution is no longer unique: if \(x_{0}\) is a solution, so is \(x_{0} + y\) for any \(y \in \text{Ker}(A)\).
+When \(A\) has full column rank this solution is unique, and it can be computed with the normal equations or with the QR factorization. However, if \(A\) is rank deficient, or just very close to it, the normal equations are numerically unstable and there are infinitely many solutions, so we also need a criterion to choose one of them.
 
-The SVD gives a way of dealing with both problems at the same time. Let \(r = \text{rank}(A)\) and let
+The SVD deals with both difficulties. If \(A = U_{r}\Sigma_{r}V_{r}^{T}\) is the reduced SVD of \(A\), with \(r = \text{rank}(A)\), then the vector
 \[
-    A = U_{r} \Sigma_{r} V_{r}^{T}
+    x = A^{+}b, \qquad A^{+} = V_{r}\Sigma_{r}^{-1}U_{r}^{T},
 \]
-be its reduced SVD, where \(U_{r} \in \mathbb{R}^{m \times r}\) and \(V_{r} \in \mathbb{R}^{n \times r}\) have orthonormal columns and \(\Sigma_{r} = \text{diag}(\sigma_{1}, \dots, \sigma_{r})\) with \(\sigma_{1} \geq \dots \geq \sigma_{r} > 0\).
+is the solution of the LS problem with minimum norm. The matrix \(A^{+}\) is the Moore--Penrose pseudoinverse of \(A\), and all the other solutions are obtained by adding to \(x\) a vector of the kernel of \(A\). In practice, the singular values give us the numerical rank of the matrix: the ones that are almost zero are discarded before inverting, so we never divide by them. This is what makes the SVD more robust than the other methods, at the price of being more expensive.
 
-\begin{definition}[Moore--Penrose pseudoinverse]
-    The \emph{pseudoinverse} of \(A\) is the matrix \(A^{+} = V_{r} \Sigma_{r}^{-1} U_{r}^{T} \in \mathbb{R}^{n \times m}\).
-\end{definition}
+\subsection{Implementation: SVD solver and comparison with QR}
 
-From \(U_{r}^{T}U_{r} = V_{r}^{T}V_{r} = \boldsymbol{1}_{r}\) we obtain that
-\[
-    AA^{+} = U_{r}U_{r}^{T}, \qquad A^{+}A = V_{r}V_{r}^{T},
-\]
-which are symmetric matrices with square equal to themselves, that is, orthogonal projectors. Since the columns of \(U_{r}\) are a basis of \(\text{Im}(A)\) and the columns of \(V_{r}\) are a basis of \(\text{Ker}(A)^{\perp}\), we get the two properties we will use:
-\[
-    P_{\text{Im}(A)} = AA^{+}, \qquad P_{\text{Ker}(A)} = \boldsymbol{1}_{n} - A^{+}A.
-\]
-
-\begin{proposition}
-    The vector \(x = A^{+}b\) is the solution of the LS problem with minimum 2-norm, and every solution is of the form \(x = A^{+}b + (\boldsymbol{1}_{n} - A^{+}A)\,w\) with \(w \in \mathbb{R}^{n}\).
-\end{proposition}
-
-\begin{pf}
-    A vector \(x\) solves the LS problem if and only if \(Ax = AA^{+}b\), that is, \(A(x - A^{+}b) = 0\), which means that \(x - A^{+}b \in \text{Ker}(A)\). Since \(\boldsymbol{1}_{n} - A^{+}A\) is the projector onto \(\text{Ker}(A)\), this holds exactly when \(x = A^{+}b + (\boldsymbol{1}_{n} - A^{+}A)w\) for some \(w\). Now \(A^{+}b = V_{r}(\Sigma_{r}^{-1}U_{r}^{T}b) \in \text{Im}(V_{r}) = \text{Ker}(A)^{\perp}\), so the two summands are orthogonal and by Pythagoras
-    \[
-        \|x\|_{2}^{2} = \|A^{+}b\|_{2}^{2} + \|(\boldsymbol{1}_{n} - A^{+}A)w\|_{2}^{2} \geq \|A^{+}b\|_{2}^{2},
-    \]
-    with equality if and only if \((\boldsymbol{1}_{n} - A^{+}A)w = 0\), in particular for \(w = 0\).
-\end{pf}
-
-Hence the algorithm for solving the LS problem with the SVD is straightforward: compute the reduced SVD of \(A\) and set
-\[
-    x_{LS} = V_{r} \Sigma_{r}^{-1} U_{r}^{T} b,
-\]
-which in practice means computing \(c = U_{r}^{T}b\), dividing each coordinate by the corresponding \(\sigma_{i}\) and multiplying by \(V_{r}\).
-
-The main difficulty is that, in floating-point arithmetic, the rank is not a continuous quantity: a perturbation of the size of the machine precision turns a zero singular value into a tiny nonzero one, and dividing by it produces an enormous and meaningless solution. Indeed, if \(b\) changes to \(b + \delta b\) then \(x\) changes to \(x + \delta x\) with \(\|\delta x\|_{2} \leq \|\delta b\|_{2}/\sigma_{r}\), so the problem is well conditioned only if the smallest singular value we keep is not too small. To avoid this we fix a tolerance \(\text{tol} > 0\), at least of the size of \(\varepsilon \|A\|_{2}\) with \(\varepsilon\) the machine precision, and we regard as zero every singular value \(\sigma_{i} < \text{tol}\), which amounts to replacing \(A\) by a nearby matrix of lower rank. The SVD is backward stable, so this truncated version is the one that will be used in the code.
-
-
-\subsection{Code: SVD solver and comparison with QR}
-
-The code below implements the three solvers that are compared in this section: the minimum norm solution through the truncated SVD (\texttt{svd\_ls}), the solution of the full rank problem through the thin QR factorization (\texttt{qr\_ls}), and the basic solution of the rank deficient problem through QR with column pivoting (\texttt{qr\_piv\_ls}), as in the previous practical on the QR factorization. It is then applied to \texttt{datafile.csv}, as a polynomial fit of degrees 2 and 8, and to \texttt{datafile2.csv}. The script, the data, and the files it produces (\texttt{results.txt}, \texttt{fit\_datafile.png} and \texttt{solutions\_datafile2.csv}) are in the folder named after the tag.
-
-\codelisting{ls\_svd}{code/ls_svd/ls_svd.py}
+The program with tag \texttt{ls\_svd} implements three solvers, and then it applies them to the two data sets of the previous practical, \texttt{datafile.csv} and \texttt{datafile2.csv}.
+\begin{itemize}
+    \item \texttt{svd\_ls} computes the reduced SVD of \(A\) and the numerical rank \(r\), which is the number of singular values larger than the tolerance \(\text{tol} = \max(m,n)\,\varepsilon\,\sigma_{1}\) (with \(\varepsilon\) the machine precision), and it returns the solution of minimum norm \(x = V_{r}\Sigma_{r}^{-1}U_{r}^{T}b\). The singular values below the tolerance are discarded before inverting, so we never divide by them.
+    \item \texttt{qr\_ls} solves the full rank problem with the thin QR factorization \(A = Q_{1}R_{1}\): the solution is the one of the triangular system \(R_{1}x = Q_{1}^{T}b\).
+    \item \texttt{qr\_piv\_ls} solves the rank deficient problem with QR with column pivoting, \(AP = QR\). The rank is the number of diagonal entries of \(R\) that are larger than the tolerance (relative to the first one), the first \(r\) unknowns are obtained from a triangular system, the remaining ones are set to \(0\) and the permutation is undone. The result is a basic solution.
+\end{itemize}
+For \texttt{datafile.csv}, which contains points \((x_{i}, y_{i})\), the program builds the Vandermonde matrix \(A\) of the polynomial of a given degree and \(b = (y_{i})\), and it solves the problem for the degrees that are needed (\(2\), \(3\) and \(4\)). For \texttt{datafile2.csv}, the matrix \(A\) and the vector \(b\) are directly in the file (the last column is \(b\)). The normal equations, solved with the Cholesky factorization, and the function \texttt{lstsq} of \texttt{numpy} are also computed, but only as a reference to check the other solutions. The program prints all the quantities that are discussed below, and it saves them in \texttt{results.txt}, together with the figure \texttt{fit\_datafile.png} and the solutions of the second data set in \texttt{solutions\_datafile2.csv}.
 
 \subsection{Results for the data sets of the previous practical}
 
@@ -126,140 +95,282 @@ Everything in this subsection comes from running the code with tag \texttt{ls\_s
 
 \subsubsection*{The data set \texttt{datafile.csv}}
 
-The file contains \(500\) points \((x_{i}, y_{i})\), and the problem is to fit a polynomial to them, so \(A\) is the Vandermonde matrix of the \(x_{i}\) and \(b = (y_{i})\). A quadratic polynomial is enough: the residual of the LS problem is \(10.881\) for degree \(2\) and it only decreases to \(10.845\) for degree \(8\). Table~\ref{tab:deg2} shows the solution for degree \(2\), which is the same for the three methods that I have used (SVD, QR and, only as a reference, the normal equations solved with the Cholesky factorization), with \(\kappa_{2}(A) \approx 2.3 \cdot 10^{2}\).
+The file contains \(500\) points \((x_{i}, y_{i})\), and the problem is to fit a polynomial to them, let \(A\) be the Vandermonde matrix of the \(x_{i}\) and \(b = (y_{i})\). A quadratic polynomial is enough. To check it, the problem has also been solved for degrees \(3\) and \(4\): the residual \(\|Ax-b\|_{2}\) is \(10.8808\) for degree \(2\), \(10.8805\) for degree \(3\) and \(10.8737\) for degree \(4\), so each new degree improves it by less than \(0.1\%\). A higher degree only starts fitting the noise of the data. Hence we conclude that degree \(2\) is the right choice.
+
+Table~\ref{tab:deg2} shows the solution for degree \(2\), which is the same for the three methods that have been used (SVD, QR and, only as a reference, the normal equations solved with the Cholesky factorization), with \(\kappa_{2}(A) \approx 2.3 \cdot 10^{2}\).
 
 \begin{table}[H]
 \centering
-\begin{tabular}{lcc}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
 \hline
- & \(\|Ax - b\|_{2}\) & relative difference with SVD \\
+ & \(\|Ax - b\|_{2}\) & abs. diff. & rel. diff. & \(\|x\|_{2}\) \\
 \hline
-SVD & \(10.8808284\) & -- \\
-QR & \(10.8808284\) & \(1.6 \cdot 10^{-14}\) \\
-Normal equations & \(10.8808284\) & \(9.9 \cdot 10^{-13}\) \\
+SVD & \(10.8808284\) & -- & -- & \(1.65439648\) \\
+QR & \(10.8808284\) & \(2.6 \cdot 10^{-14}\) & \(1.6 \cdot 10^{-14}\) & \(1.65439648\) \\
+Normal equations & \(10.8808284\) & \(1.6 \cdot 10^{-12}\) & \(9.9 \cdot 10^{-13}\) & \(1.65439648\) \\
 \hline
 \end{tabular}
-\caption{Polynomial of degree \(2\) for \texttt{datafile.csv}. The coefficients of \(1, x, x^{2}\) are \(0.2000\), \(1.3109\) and \(0.9893\) for all the methods.}
+\caption{Polynomial of degree \(2\) for \texttt{datafile.csv}. The coefficients of \(1, x, x^{2}\) are \(0.2000\), \(1.3109\) and \(0.9893\) for all the methods. The differences are those of the solution \(x\) with respect to the SVD one.}
 \label{tab:deg2}
 \end{table}
 
-For a higher degree the differences between the methods appear. For degree \(8\) the condition number of \(A\) is \(\kappa_{2}(A) \approx 6.5 \cdot 10^{9}\), and Table~\ref{tab:deg8} shows that the three methods still reach the same residual (they agree in the first \(10\) digits), but the solutions are not equally accurate: the QR solution differs from the SVD one in a relative \(10^{-9}\), while the normal equations have lost about five more digits, which is what we expect since forming \(A^{T}A\) squares the condition number. The solution of the SVD agrees with the reference of \texttt{numpy} (which also uses the SVD) up to \(3.6 \cdot 10^{-14}\).
-
-\begin{table}[H]
-\centering
-\begin{tabular}{lcc}
-\hline
- & \(\|Ax - b\|_{2}\) & relative difference with SVD \\
-\hline
-SVD & \(10.84549900434\) & -- \\
-QR & \(10.84549900435\) & \(9.8 \cdot 10^{-10}\) \\
-Normal equations & \(10.84549900440\) & \(6.3 \cdot 10^{-5}\) \\
-\hline
-\end{tabular}
-\caption{Polynomial of degree \(8\) for \texttt{datafile.csv}, with \(\kappa_{2}(A) \approx 6.5 \cdot 10^{9}\).}
-\label{tab:deg8}
-\end{table}
+As we can see, the polynomial of degree \(2\) fits the data extremely well, as Figure~\ref{fig:fit} shows for the solution obtained with the SVD, and the three methods give the same result. In a 64-bit machine the machine epsilon is \(\varepsilon = 2^{-52} \approx 2.2 \cdot 10^{-16}\). The absolute difference of QR, \(2.6 \cdot 10^{-14}\), is of the order of \(\kappa_{2}(A)\,\varepsilon \approx 5 \cdot 10^{-14}\), which is what we expect from a stable method. The one of the normal equations, \(1.6 \cdot 10^{-12}\), is larger because forming \(A^{T}A\) squares the condition number, but it is still very small. From a practical point of view, both differences are negligible.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.7\textwidth]{code/ls_svd/fit_datafile.png}
-\caption{Data of \texttt{datafile.csv} and the polynomials of degree \(2\) and \(8\) obtained with the SVD. Both curves are almost the same on the range of the data.}
+\caption{Data of \texttt{datafile.csv} and the polynomial of degree \(2\) obtained with the SVD.}
 \label{fig:fit}
 \end{figure}
 
 \subsubsection*{The data set \texttt{datafile2.csv}}
 
-Here \(A \in \mathbb{R}^{15 \times 11}\) is the matrix formed by the first \(11\) columns of the file and \(b\) is the last one. This matrix is rank deficient: the first two columns are equal, and the singular values show it clearly, since the tenth one is \(\sigma_{10} \approx 8.3 \cdot 10^{-8}\) and the eleventh one is \(\sigma_{11} \approx 9.4 \cdot 10^{-17}\), nine orders of magnitude smaller. With the tolerance \(\text{tol} = \max(m,n)\, \varepsilon\, \sigma_{1} \approx 2 \cdot 10^{-14}\) the numerical rank is \(r = 10\), and QR with column pivoting also detects rank \(10\). Therefore the LS problem has infinitely many solutions and the two methods choose different ones:
+Here \(A \in \mathbb{R}^{15 \times 11}\) is the matrix formed by the first \(11\) columns of the file and \(b\) is the last one. This matrix is rank deficient: its first two columns are equal, and the singular values show it clearly, since \(\sigma_{10} \approx 8.3 \cdot 10^{-8}\) while \(\sigma_{11} \approx 9.4 \cdot 10^{-17}\), nine orders of magnitude smaller. With the tolerance \(\text{tol} = \max(m,n)\, \varepsilon\, \sigma_{1} \approx 2 \cdot 10^{-14}\) the numerical rank is \(r = 10\), and QR with column pivoting also detects rank \(10\). Therefore the LS problem has infinitely many solutions, and each method chooses a different one: the SVD gives the solution of minimum norm, \(x = A^{+}b\), while QR with pivoting gives a basic solution, where the unknown that corresponds to the column that is not used is set to \(0\).
 
-\begin{itemize}
-    \item the SVD gives the solution of minimum norm \(x = A^{+}b\), and
-    \item QR with pivoting gives a basic solution, where the component that corresponds to the column that is not used is set to \(0\).
-\end{itemize}
+The normal equations cannot be used here, since \(A^{T}A\) is singular up to rounding (\(\kappa_{2}(A^{T}A) \approx 2 \cdot 10^{17}\)) and they do not choose among the solutions.
 
 \begin{table}[H]
 \centering
-\begin{tabular}{lcc}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
 \hline
- & \(\|Ax - b\|_{2}\) & \(\|x\|_{2}\) \\
+ & \(\|Ax - b\|_{2}\) & rel. diff. & \(\|x\|_{2}\) \\
 \hline
-SVD (minimum norm) & \(1.149597895999\) & \(4.774736287542 \cdot 10^{6}\) \\
-QR with pivoting (basic) & \(1.149597896016\) & \(4.774736287547 \cdot 10^{6}\) \\
+SVD (minimum norm) & \(1.14959789\mathbf{5999}\) & -- & \(4774736.28754\mathbf{2}\) \\
+QR with pivoting (basic) & \(1.14959789\mathbf{6016}\) & \(2.5 \cdot 10^{-6}\) & \(4774736.28754\mathbf{7}\) \\
 \hline
 \end{tabular}
-\caption{Solutions of the rank deficient problem \texttt{datafile2.csv}.}
+\caption{Solutions of the rank deficient problem \texttt{datafile2.csv}. The digits in which the two methods do not coincide are in bold.}
 \label{tab:df2}
 \end{table}
 
-Both solutions have the same residual and the nine last components agree, but \(\|x_{SVD} - x_{QR}\|_{2} = 11.74\). The difference is only in the first two components, \((8.3023,\, 8.3038)\) for the SVD and \((16.6061,\, 0)\) for QR: they have the same sum, and the difference \(x_{QR} - x_{SVD}\) is a multiple of \((1, -1, 0, \dots, 0)^{T}\), which is in \(\text{Ker}(A)\) (indeed \(\|A(x_{QR} - x_{SVD})\|_{2} = 3.3 \cdot 10^{-10}\)). As expected from Section~\ref{sec:ls}, the SVD solution is orthogonal to the kernel (the cosine of the angle with the difference is \(7.6 \cdot 10^{-7}\), so it is zero up to rounding) and it has the smaller norm, although the norms are so close because both are dominated by the large entries of the other components.
+As we can see, both solutions have a similar residual, so both are valid solutions of the LS problem, and their norms are almost the same. The two vectors only differ in the first two components: \((8.3023,\, 8.3038)\) for the SVD and \((16.6061,\, 0)\) for QR. The sum of these two components differs by only \(4.0 \cdot 10^{-11}\), and the difference \(x_{QR} - x_{SVD}\) is a multiple of \((1, -1, 0, \dots, 0)^{T}\), which is in the kernel of \(A\), as expected from the equal columns (indeed \(\|A(x_{QR} - x_{SVD})\|_{2} = 3.3 \cdot 10^{-10}\)).
 
-Finally, the tolerance is essential. If I do not truncate the singular values (\(\text{tol} = 0\)) the computation divides by \(\sigma_{11} \approx 10^{-17}\) and obtains \(\|x\|_{2} \approx 8.2 \cdot 10^{15}\) and a residual of \(9.58\), instead of \(1.15\). Even with the truncation, the solution has entries of the order of \(10^{6}\), which is a consequence of the condition number \(\sigma_{1}/\sigma_{10} \approx 7.5 \cdot 10^{7}\) of the part of the matrix that is kept.
+The SVD solution is orthogonal to the kernel (the cosine of the angle with the difference is \(7.6 \cdot 10^{-7}\), so it is zero up to rounding), which is why it is the one of minimum norm. The norms are so close because both are dominated by the large entries of the other components.
+
+Finally, the truncation is essential. The singular values are truncated at the level of the machine error, so \(\sigma_{11} \approx 10^{-17}\), which is below it, becomes \(0\). If it were not truncated, the computation would divide by \(\sigma_{11}\) and obtain \(\|x\|_{2} \approx 8.2 \cdot 10^{15}\) and a residual of \(9.58\), instead of \(1.15\). Even with the truncation, the solution has entries of the order of \(10^{6}\), which is a consequence of the condition number \(\sigma_{1}/\sigma_{10} \approx 7.5 \cdot 10^{7}\) of the part of the matrix that is kept.
 
 \subsection{A data set with infinitely many solutions}
 
-To show that the LS problem can have more than one solution when \(A\) is rank deficient, I have constructed a small example. Let
+To show that the LS problem can have more than one solution when \(A\) is rank deficient, we consider a small example. Let
 \[
     A = \begin{pmatrix} 1 & 0 & 4 \\ 4 & 4 & 0 \\ -1 & -2 & 4 \end{pmatrix}, \qquad b = \begin{pmatrix} 1 \\ 1 \\ 2 \end{pmatrix}.
 \]
-The third column of \(A\) is \(4\) times the first one minus \(4\) times the second one, so \(\text{rank}(A) = 2\) (its singular values are approximately \(6.41\), \(5.38\) and \(0\)) and \(\text{Ker}(A) = \text{span}\{k\}\) with \(k = (4, -4, -1)^{T}\). The image of \(A\) is spanned by \((1,4,-1)^{T}\) and \((0,4,-2)^{T}\), and \(b\) does not belong to it: the only combination that gives the first two coordinates of \(b\) is \((1,4,-1)^{T} - \tfrac{3}{4}(0,4,-2)^{T}\), whose third coordinate is \(\tfrac{1}{2} \neq 2\). Therefore \(Ax = b\) has no solution and we need the LS problem. The projection of \(b\) onto \(\text{Im}(A)\) is \(AA^{+}b = (5/3, 2/3, 4/3)^{T}\), so the minimum of the residual is \(\|b - AA^{+}b\|_{2} = 1\), and, as seen above, the solutions of the LS problem are exactly the vectors
+The third column of \(A\) is \(4\) times the first one minus \(4\) times the second one, so \(\text{rank}(A) = 2\) (its singular values are approximately \(6.41\), \(5.38\) and \(0\)) and \(\text{Ker}(A) = \langle (4,-4,-1)^{T} \rangle \). The image of \(A\) is \(\langle (1,4,-1)^{T}, \ (0,4,-2)^{T}\rangle\), and \(b\) does not belong to it. Therefore \(Ax = b\) has no solution and we need the LS problem. The projection of \(b\) onto \(\text{Im}(A)\) is \(AA^{+}b = (5/3, 2/3, 4/3)^{T}\), so the minimum of the residual is \(\|b - AA^{+}b\|_{2} = 1\), and, as seen above, the solutions of the LS problem are exactly the vectors
+
 \[
     x(t) = A^{+}b + t\,k = \frac{1}{198}\begin{pmatrix} 26 \\ 7 \\ 76 \end{pmatrix} + t \begin{pmatrix} 4 \\ -4 \\ -1 \end{pmatrix}, \qquad t \in \mathbb{R}.
 \]
-All of them have the same residual \(1\), but, since \(A^{+}b\) is orthogonal to \(k\), their norms are \(\|x(t)\|_{2}^{2} = \tfrac{197}{1188} + 33t^{2}\), which is minimal for \(t = 0\). Hence the solution of minimum norm is \(x = A^{+}b = (13/99, 7/198, 38/99)^{T}\), with \(\|x\|_{2} \approx 0.4072\). The code below computes it with the SVD, checks the whole family for several values of \(t\), and verifies the exact fractions.
+All of them have the same residual \(1\), but, since \(A^{+}b\) is orthogonal to \(k\), their norms are \(\|x(t)\|_{2}^{2} = \tfrac{197}{1188} + 33t^{2}\), which is minimal for \(t = 0\). Hence the solution of minimum norm is \(x = A^{+}b = (13/99, 7/198, 38/99)^{T}\), with \(\|x\|_{2} \approx 0.4072\). Figure~\ref{fig:normt} shows \(\|x(t)\|_{2}\) as a function of \(t\): its minimum is at \(t = 0\), which is the solution given by the SVD, and it grows almost linearly with \(|t|\), since \(\|x(t)\|_{2} = \sqrt{197/1188 + 33t^{2}}\). The program \texttt{ls\_multi} computes this solution with the SVD, checks the whole family for several values of \(t\), and verifies the exact fractions.
 
-\codelisting{ls\_multi}{code/ls_multi/ls_multi.py}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{code/ls_multi/norm_vs_t.png}
+\caption{Norm of the solutions \(x(t)\) of the LS problem. The minimum, marked in red, is the solution of minimum norm obtained with the SVD.}
+\label{fig:normt}
+\end{figure}
 
 \section{Graphics compression}
 \label{sec:compression}
 
 \subsection{The best low rank approximation: the Eckart--Young theorem}
 
-Let \(A \in \mathbb{R}^{m \times n}\) and let \(p = \min(m,n)\). For a matrix \(M\) I will write \(\sigma_{1}(M) \geq \sigma_{2}(M) \geq \dots \geq \sigma_{p}(M) \geq 0\) for its singular values, where the ones that are zero are included, and \(\sigma_{i} = \sigma_{i}(A)\). Recall that the norms that we are going to use only depend on the singular values: if \(M = U\Sigma V^{T}\) is an SVD, since \(U\) and \(V\) are orthogonal,
+A grayscale image is just a matrix \(A \in \mathbb{R}^{m \times n}\) whose entries are the brightness of each pixel (a color image has one such matrix for each of the three channels, red, green and blue). If \(A = U\Sigma V^{T}\) is its SVD, we can write it as a sum of rank one matrices,
 \[
-    \|M\|_{2} = \sigma_{1}(M), \qquad \|M\|_{F}^{2} = \|\Sigma\|_{F}^{2} = \sum_{i=1}^{p} \sigma_{i}(M)^{2}.
+    A = \sum_{i=1}^{p} \sigma_{i}\, u_{i}v_{i}^{T}, \qquad p = \min(m,n),
 \]
-Let \(A = U\Sigma V^{T} = \sum_{i=1}^{p} \sigma_{i}\, u_{i}v_{i}^{T}\) be an SVD of \(A\), and, for \(0 \leq k < p\), let
+where the singular values \(\sigma_{1} \geq \sigma_{2} \geq \dots\) tell us how much each term contributes to the image. The idea of the compression is to keep only the first \(k\) terms,
 \[
-    A_{k} = \sum_{i=1}^{k} \sigma_{i}\, u_{i}v_{i}^{T}
+    A_{k} = \sum_{i=1}^{k} \sigma_{i}\, u_{i}v_{i}^{T},
 \]
-be the matrix obtained by truncating the SVD after the first \(k\) terms (with \(A_{0} = 0\)). Clearly \(\text{rank}(A_{k}) \leq k\).
+which is a matrix of rank \(k\). To store it we only need \(k(m+n+1)\) numbers (the \(k\) singular values and the first \(k\) columns of \(U\) and \(V\)) instead of the \(mn\) entries of \(A\), so for a small \(k\) the saving is big.
+
+The following theorem tells us that this is the best we can do.
 
 \begin{theorem}[Eckart--Young]
-    Let \(A \in \mathbb{R}^{m \times n}\), \(0 \leq k < \min(m,n)\), and let \(B \in \mathbb{R}^{m \times n}\) be any matrix with \(\text{rank}(B) \leq k\). Then \(\|A - B\|_{2} \geq \|A - A_{k}\|_{2} = \sigma_{k+1}\) and \(\|A - B\|_{F} \geq \|A - A_{k}\|_{F} = \bigl(\sum_{i=k+1}^{p} \sigma_{i}^{2}\bigr)^{1/2}\). In other words, \(A_{k}\) is a best approximation of rank at most \(k\) to \(A\), both in the 2-norm and in the Frobenius norm.
+    Let \(A \in \mathbb{R}^{m \times n}\) and \(0 \leq k < p\). For any matrix \(B\) of rank at most \(k\), \(\|A - B\|_{2} \geq \|A - A_{k}\|_{2} = \sigma_{k+1}\) and \(\|A - B\|_{F} \geq \|A - A_{k}\|_{F} = \bigl(\sum_{i=k+1}^{p} \sigma_{i}^{2}\bigr)^{1/2}\). That is, \(A_{k}\) is the best approximation of rank at most \(k\) to \(A\), both in the 2-norm and in the Frobenius norm.
 \end{theorem}
 
-\begin{pf}[of the 2-norm statement]
-    First, \(A - A_{k} = \sum_{i=k+1}^{p} \sigma_{i}\, u_{i}v_{i}^{T} = U\,\text{diag}(0, \dots, 0, \sigma_{k+1}, \dots, \sigma_{p})\,V^{T}\), so its singular values are \(\sigma_{k+1} \geq \dots \geq \sigma_{p}\) (and zeros) and \(\|A - A_{k}\|_{2} = \sigma_{k+1}\).
+Since the error is given by the singular values that we discard, it is also easy to know how much of the image we keep: \(\|A_{k}\|_{F}^{2} = \sum_{i=1}^{k} \sigma_{i}^{2}\), so the proportion of the Frobenius norm of \(A\) that is captured by \(A_{k}\) is \(\|A_{k}\|_{F} / \|A\|_{F}\).
 
-    Now let \(B\) have rank at most \(k\). Then \(\dim \text{Ker}(B) \geq n - k\) by the rank-nullity theorem. Let \(W = \text{span}\{v_{1}, \dots, v_{k+1}\}\), which has dimension \(k+1\). Since \((n - k) + (k + 1) = n + 1 > n\), the subspaces \(\text{Ker}(B)\) and \(W\) have a nonzero intersection, and we can take \(z \in \text{Ker}(B) \cap W\) with \(\|z\|_{2} = 1\). Write \(z = \sum_{i=1}^{k+1} c_{i} v_{i}\), so that \(\sum_{i=1}^{k+1} c_{i}^{2} = 1\). As \(Bz = 0\) and \(Av_{i} = \sigma_{i}u_{i}\) with the \(u_{i}\) orthonormal,
-    \[
-        \|A - B\|_{2}^{2} \geq \|(A - B)z\|_{2}^{2} = \|Az\|_{2}^{2} = \Bigl\| \sum_{i=1}^{k+1} c_{i}\sigma_{i} u_{i} \Bigr\|_{2}^{2} = \sum_{i=1}^{k+1} c_{i}^{2}\sigma_{i}^{2} \geq \sigma_{k+1}^{2} \sum_{i=1}^{k+1} c_{i}^{2} = \sigma_{k+1}^{2},
-    \]
-    where we have used that \(\sigma_{i} \geq \sigma_{k+1}\) for \(i \leq k+1\). Hence \(\|A - B\|_{2} \geq \sigma_{k+1} = \|A - A_{k}\|_{2}\).
-\end{pf}
+The quality of the approximation can be measured with the relative error, which in the 2-norm is
+\[
+    \frac{\|A - A_{k}\|_{2}}{\|A\|_{2}} = \frac{\sigma_{k+1}}{\sigma_{1}},
+\]
+and the saving of memory with the compression ratio, the quotient between the numbers that we store and the ones of the original image,
+\[
+    \frac{k(m+n+1)}{mn}.
+\]
+The smaller \(k\) is, the better the compression, but the larger the error.
 
-For the Frobenius norm we need the following inequality between the singular values of two matrices and of their sum, which is a consequence of the 2-norm statement that we have just proved.
+\subsection{Image compression}
+\label{sec:imgcomp}
 
-\begin{lemma}[Weyl]
-    Let \(X, Y \in \mathbb{R}^{m \times n}\) and let \(i, j \geq 1\) with \(i + j - 1 \leq p\). Then \(\sigma_{i+j-1}(X + Y) \leq \sigma_{i}(X) + \sigma_{j}(Y)\).
-\end{lemma}
+The program with tag \texttt{img\_compress} reads a JPEG image and splits it into its three RGB color channels, each of them a matrix with entries between \(0\) and \(1\), reescaled from \(0\) to \(255\). The SVD of every channel is computed and truncated after the first \(k\) terms, with the same \(k\) in the three channels. Then the three approximations are put together again, their entries are cut to the interval \([0,1]\) and the result is saved as a JPEG file.
 
-\begin{pf}
-    By the 2-norm statement of the theorem, applied to \(X\) and to \(Y\), the truncated SVDs \(X_{i-1}\) and \(Y_{j-1}\) satisfy \(\|X - X_{i-1}\|_{2} = \sigma_{i}(X)\) and \(\|Y - Y_{j-1}\|_{2} = \sigma_{j}(Y)\). The matrix \(C = X_{i-1} + Y_{j-1}\) has rank at most \((i - 1) + (j - 1) = i + j - 2\), so, applying again the 2-norm statement to \(X + Y\) (with \(k = i + j - 2\)), \(\sigma_{i+j-1}(X + Y) \leq \|X + Y - C\|_{2}\), and by the triangle inequality \(\|X + Y - C\|_{2} \leq \|X - X_{i-1}\|_{2} + \|Y - Y_{j-1}\|_{2} = \sigma_{i}(X) + \sigma_{j}(Y)\).
-\end{pf}
+To compare different approximations, instead of choosing \(k\) directly, we choose the proportion of the Frobenius norm that we want to keep, taking the three channels together,
+\[
+    \frac{\|A_{k}\|_{F}}{\|A\|_{F}} = \left( \frac{\sum_{c} \sum_{i=1}^{k} \sigma_{i,c}^{2}}{\sum_{c} \sum_{i} \sigma_{i,c}^{2}} \right)^{1/2},
+\]
+where \(\sigma_{i,c}\) are the singular values of the channel \(c\). For each target value the program takes the smallest \(k\) that reaches it, and the name of the compressed file contains this percentage and \(k\), for instance \texttt{fat\_\allowbreak seal\_\allowbreak F99.16pct\_\allowbreak k0002.jpeg}. The targets are \(96\%\), \(99\%\), \(99.5\%\), \(99.8\%\) and \(99.9\%\). They are so high because the first singular value alone already captures more than \(94\%\) of the norm in the three images.
 
-\begin{pf}[of the Frobenius norm statement]
-    As before, \(A - A_{k} = U\,\text{diag}(0, \dots, 0, \sigma_{k+1}, \dots, \sigma_{p})\,V^{T}\), so \(\|A - A_{k}\|_{F}^{2} = \sum_{i=k+1}^{p} \sigma_{i}^{2}\).
+We have used three images of different sizes and content: a photograph of a chubby seal (\(960 \times 717\) pixels), which has a smooth background, a street photograph of a person holding a dog (\(1932 \times 2576\) pixels), with many different textures and the painting \emph{The Kiss} by Gustav Klimt (\(1280 \times 1284\) pixels), which is full of small details and textures. Figures~\ref{fig:seal}, \ref{fig:pic} and \ref{fig:kiss} show the original images and the five approximations of each one.
 
-    Let \(B\) have rank at most \(k\). Then \(\sigma_{k+1}(B) = 0\), and applying the lemma to \(X = A - B\) and \(Y = B\) (so that \(X + Y = A\)) with \(j = k+1\), for \(i = 1, \dots, p - k\) we get \(\sigma_{i+k}(A) \leq \sigma_{i}(A - B) + \sigma_{k+1}(B) = \sigma_{i}(A - B)\). Both sides are nonnegative, so we can square the inequality and add it up:
-    \[
-        \|A - B\|_{F}^{2} = \sum_{i=1}^{p} \sigma_{i}(A - B)^{2} \geq \sum_{i=1}^{p-k} \sigma_{i}(A - B)^{2} \geq \sum_{i=1}^{p-k} \sigma_{i+k}^{2} = \sum_{i=k+1}^{p} \sigma_{i}^{2} = \|A - A_{k}\|_{F}^{2}.
-    \]
-    Taking square roots, \(\|A - B\|_{F} \geq \|A - A_{k}\|_{F}\).
-\end{pf}
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/images/fat_seal.jpeg}
+\caption{Original}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/fat_seal_F96.74pct_k0001.jpeg}
+\caption{\(k = 1\)}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/fat_seal_F99.16pct_k0002.jpeg}
+\caption{\(k = 2\)}
+\end{subfigure}
+\vspace{2mm}
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/fat_seal_F99.57pct_k0004.jpeg}
+\caption{\(k = 4\)}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/fat_seal_F99.80pct_k0010.jpeg}
+\caption{\(k = 10\)}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/fat_seal_F99.90pct_k0024.jpeg}
+\caption{\(k = 24\)}
+\end{subfigure}
+\vspace{2mm}
+\caption{Seal (original file of \(113.1\) KB). The approximations capture \(96.74\%\), \(99.16\%\), \(99.57\%\), \(99.80\%\) and \(99.90\%\) of the Frobenius norm, respectively.}
+\label{fig:seal}
+\end{figure}
 
-\begin{remark}
-    The theorem is what we need for compressing an image. If \(A\) is the matrix of the image, \(A_{k}\) is the closest matrix of rank \(k\), and it is determined by \(k(m + n + 1)\) numbers (the \(k\) singular values and the first \(k\) columns of \(U\) and \(V\)) instead of the \(mn\) entries of \(A\). Moreover, since \(\|A_{k}\|_{F}^{2} = \sum_{i=1}^{k} \sigma_{i}^{2}\), the proportion of the Frobenius norm of \(A\) that is captured by \(A_{k}\) is \(\|A_{k}\|_{F} / \|A\|_{F}\), and the error is \(\|A - A_{k}\|_{F}^{2} = \|A\|_{F}^{2} - \|A_{k}\|_{F}^{2}\).
-\end{remark}
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/images/buda_and_me.jpeg}
+\caption{Original}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/buda_and_me_F96.64pct_k0002.jpeg}
+\caption{\(k = 1\)}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/buda_and_me_F99.03pct_k0012.jpeg}
+\caption{\(k = 5\)}
+\end{subfigure}
+\vspace{2mm}
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/buda_and_me_F99.51pct_k0032.jpeg}
+\caption{\(k = 10\)}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/buda_and_me_F99.80pct_k0096.jpeg}
+\caption{\(k = 27\)}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/buda_and_me_F99.90pct_k0187.jpeg}
+\caption{\(k = 50\)}
+\end{subfigure}
+\vspace{2mm}
+\caption{Street photograph (original file of \(810.0\) KB). The approximations capture \(96.64\%\), \(99.03\%\), \(99.51\%\), \(99.80\%\) and \(99.90\%\) of the Frobenius norm, respectively.}
+\label{fig:pic}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/images/the_kiss.jpeg}
+\caption{Original}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/the_kiss_F96.64pct_k0001.jpeg}
+\caption{\(k = 1\)}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/the_kiss_F99.00pct_k0078.jpeg}
+\caption{\(k = 78\)}
+\end{subfigure}
+\vspace{2mm}
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/the_kiss_F99.50pct_k0228.jpeg}
+\caption{\(k = 228\)}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/the_kiss_F99.80pct_k0446.jpeg}
+\caption{\(k = 446\)}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/img_compress/compressed/the_kiss_F99.90pct_k0592.jpeg}
+\caption{\(k = 592\)}
+\end{subfigure}
+\vspace{2mm}
+\caption{\emph{The Kiss} (original file of \(720.1\) KB). The approximations capture \(96.64\%\), \(99.00\%\), \(99.50\%\), \(99.80\%\) and \(99.90\%\) of the Frobenius norm, respectively.}
+\label{fig:kiss}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccccc}
+\hline
+ & \(k\) & captured (\%) & error (\%) & ratio (\%) & JPEG (KB) \\
+\hline
+Seal & 1 & 96.74 & 25.31 & 0.24 & 53.7 \\
+ & 2 & 99.16 & 12.93 & 0.49 & 63.3 \\
+ & 4 & 99.57 & 9.29 & 0.98 & 70.2 \\
+ & 10 & 99.80 & 6.27 & 2.44 & 90.0 \\
+ & 24 & 99.90 & 4.44 & 5.85 & 113.6 \\
+\hline
+Street photograph & 2 & 96.64 & 25.71 & 0.18 & 535.0 \\
+ & 12 & 99.03 & 13.86 & 1.09 & 796.9 \\
+ & 32 & 99.51 & 9.93 & 2.90 & 978.2 \\
+ & 96 & 99.80 & 6.31 & 8.70 & 1211.8 \\
+ & 187 & 99.90 & 4.47 & 16.94 & 1382.5 \\
+\hline
+The Kiss & 1 & 96.64 & 25.71 & 0.16 & 242.9 \\
+ & 78 & 99.00 & 14.10 & 12.17 & 711.2 \\
+ & 228 & 99.50 & 9.98 & 35.58 & 974.1 \\
+ & 446 & 99.80 & 6.31 & 69.61 & 1048.5 \\
+ & 592 & 99.90 & 4.46 & 92.39 & 1060.5 \\
+\hline
+\end{tabular}
+\caption{Compression of the three images. The error is \(\|A - A_{k}\|_{F}/\|A\|_{F}\), the ratio is \(k(m+n+1)/(mn)\) and the last column is the size of the compressed JPEG file.}
+\label{tab:imgs}
+\end{table}
+
+As we can see, the three images behave in a very different way. For \(k = 1\) (or \(k = 2\)) the compressed image is a matrix of very low rank, the product of a column by a row, so it only shows horizontal and vertical bands. The seal is recognizable with \(k = 4\) and already looks good with \(k = 10\), which only needs \(2.4\%\) of the numbers of the original image. The street photograph needs around \(k = 32\) to be recognizable, and with \(k = 96\), which is \(8.7\%\) of the numbers, it is hard to tell it from the original. The Kiss is the hardest one: with \(k = 78\), which is \(12\%\) of the numbers, the figures are visible but all the details of the golden pattern are lost, and the compression ratio is \(35.6\%\) with \(k = 228\) and \(92.4\%\) with \(k = 592\), so in practice there is almost no saving. This is what we expect from an image with so many small details, where the singular values decrease slowly, as Figure~\ref{fig:capt} shows.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{code/img_compress/captured_vs_k.png}
+\caption{Percentage of the Frobenius norm captured (left) and relative error (right) as a function of \(k\) for the three images.}
+\label{fig:capt}
+\end{figure}
+
+Finally, notice that the compression ratio refers to the numbers that are needed to store the SVD, and not to the size of the JPEG files, since JPEG applies its own compression. The JPEG files are smaller than the original one only for small \(k\): up to \(k = 10\) for the seal (\(90.0\) KB against \(113.1\) KB), up to \(k = 12\) for the street photograph (\(796.9\) KB against \(810.0\) KB) and up to \(k = 78\) for \emph{The Kiss} (\(711.2\) KB against \(720.1\) KB). For larger \(k\) they are larger than the original, for instance \(1060.5\) KB for \emph{The Kiss} with \(k = 592\).
 
 \section{Principal component analysis (PCA)}
 \label{sec:pca}
