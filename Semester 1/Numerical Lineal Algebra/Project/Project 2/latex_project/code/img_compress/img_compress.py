@@ -22,7 +22,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-IMAGES = ["fat_seal", "buda_and_me", "the_kiss"]
+IMAGES = ["chubby_seal", "buda_and_me", "the_kiss"]
 TARGETS = [96, 99, 99.5, 99.8, 99.9]   # target % of the Frobenius norm captured (smallest k that reaches each one)
 QUALITY = 95
 

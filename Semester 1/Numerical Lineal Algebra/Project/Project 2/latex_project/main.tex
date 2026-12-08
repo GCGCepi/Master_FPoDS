@@ -211,43 +211,44 @@ The program with tag \texttt{img\_compress} reads a JPEG image and splits it int
 
 To compare different approximations, instead of choosing \(k\) directly, we choose the proportion of the Frobenius norm that we want to keep, taking the three channels together,
 \[
-    \frac{\|A_{k}\|_{F}}{\|A\|_{F}} = \left( \frac{\sum_{c} \sum_{i=1}^{k} \sigma_{i,c}^{2}}{\sum_{c} \sum_{i} \sigma_{i,c}^{2}} \right)^{1/2},
+    \frac{\|A_{k}\|_{F}}{\|A\|_{F}} = \left( \frac{\sum_{c} \sum_{i=1}^{k} \sigma_{i,c}^{2}}{\sum_{c} \sum_{i} \sigma_{i,c}^{2}} \right)^{1/2}
 \]
-where \(\sigma_{i,c}\) are the singular values of the channel \(c\). For each target value the program takes the smallest \(k\) that reaches it, and the name of the compressed file contains this percentage and \(k\), for instance \texttt{fat\_\allowbreak seal\_\allowbreak F99.16pct\_\allowbreak k0002.jpeg}. The targets are \(96\%\), \(99\%\), \(99.5\%\), \(99.8\%\) and \(99.9\%\). They are so high because the first singular value alone already captures more than \(94\%\) of the norm in the three images.
+where \(\sigma_{i,c}\) are the singular values of the channel (colour) \(c\). For each target value the program takes the smallest \(k\) that reaches it, and the name of the compressed file contains this percentage and \(k\), for instance \texttt{chubby\_\allowbreak seal\_\allowbreak F99.16pct\_\allowbreak k0002.jpeg}. The targets are \(96\%\), \(99\%\), \(99.5\%\), \(99.8\%\) and \(99.9\%\). They are so high because the first singular value alone already captures more than \(94\%\) of the norm in the three images.
 
-We have used three images of different sizes and content: a photograph of a chubby seal (\(960 \times 717\) pixels), which has a smooth background, a street photograph of a person holding a dog (\(1932 \times 2576\) pixels), with many different textures and the painting \emph{The Kiss} by Gustav Klimt (\(1280 \times 1284\) pixels), which is full of small details and textures. Figures~\ref{fig:seal}, \ref{fig:pic} and \ref{fig:kiss} show the original images and the five approximations of each one.
+We have used three images of different sizes and content: a photograph of a chubby seal (\(960 \times 717\) pixels), which has a smooth background and low variation in colour, me holding my partner's dog, Buda (\(1932 \times 2576\) pixels), with many different objects, colours and shadows; and the painting \emph{The Kiss} by Gustav Klimt (\(1280 \times 1284\) pixels), which is full of small details and textures. Figures~\ref{fig:seal}, \ref{fig:pic} and \ref{fig:kiss} show the original images and the five approximations of each one.
 
 \begin{figure}[H]
 \centering
-\begin{subfigure}{0.31\textwidth}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
-\includegraphics[width=\linewidth]{code/img_compress/images/fat_seal.jpeg}
+\includegraphics[width=\linewidth]{code/img_compress/images/chubby_seal.jpeg}
 \caption{Original}
-\end{subfigure}\hfill
-\begin{subfigure}{0.31\textwidth}
+\end{subfigure}\hspace{3mm}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
-\includegraphics[width=\linewidth]{code/img_compress/compressed/fat_seal_F96.74pct_k0001.jpeg}
+\includegraphics[width=\linewidth]{code/img_compress/compressed/chubby_seal_F96.74pct_k0001.jpeg}
 \caption{\(k = 1\)}
-\end{subfigure}\hfill
-\begin{subfigure}{0.31\textwidth}
+\end{subfigure}\hspace{3mm}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
-\includegraphics[width=\linewidth]{code/img_compress/compressed/fat_seal_F99.16pct_k0002.jpeg}
+\includegraphics[width=\linewidth]{code/img_compress/compressed/chubby_seal_F99.16pct_k0002.jpeg}
 \caption{\(k = 2\)}
 \end{subfigure}
+
 \vspace{2mm}
-\begin{subfigure}{0.31\textwidth}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
-\includegraphics[width=\linewidth]{code/img_compress/compressed/fat_seal_F99.57pct_k0004.jpeg}
+\includegraphics[width=\linewidth]{code/img_compress/compressed/chubby_seal_F99.57pct_k0004.jpeg}
 \caption{\(k = 4\)}
-\end{subfigure}\hfill
-\begin{subfigure}{0.31\textwidth}
+\end{subfigure}\hspace{3mm}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
-\includegraphics[width=\linewidth]{code/img_compress/compressed/fat_seal_F99.80pct_k0010.jpeg}
+\includegraphics[width=\linewidth]{code/img_compress/compressed/chubby_seal_F99.80pct_k0010.jpeg}
 \caption{\(k = 10\)}
-\end{subfigure}\hfill
-\begin{subfigure}{0.31\textwidth}
+\end{subfigure}\hspace{3mm}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
-\includegraphics[width=\linewidth]{code/img_compress/compressed/fat_seal_F99.90pct_k0024.jpeg}
+\includegraphics[width=\linewidth]{code/img_compress/compressed/chubby_seal_F99.90pct_k0024.jpeg}
 \caption{\(k = 24\)}
 \end{subfigure}
 \vspace{2mm}
@@ -257,71 +258,71 @@ We have used three images of different sizes and content: a photograph of a chub
 
 \begin{figure}[H]
 \centering
-\begin{subfigure}{0.31\textwidth}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
 \includegraphics[width=\linewidth]{code/img_compress/images/buda_and_me.jpeg}
 \caption{Original}
-\end{subfigure}\hfill
-\begin{subfigure}{0.31\textwidth}
+\end{subfigure}\hspace{3mm}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
 \includegraphics[width=\linewidth]{code/img_compress/compressed/buda_and_me_F96.64pct_k0002.jpeg}
-\caption{\(k = 1\)}
-\end{subfigure}\hfill
-\begin{subfigure}{0.31\textwidth}
+\caption{\(k = 2\)}
+\end{subfigure}\hspace{3mm}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
 \includegraphics[width=\linewidth]{code/img_compress/compressed/buda_and_me_F99.03pct_k0012.jpeg}
-\caption{\(k = 5\)}
+\caption{\(k = 12\)}
 \end{subfigure}
+
 \vspace{2mm}
-\begin{subfigure}{0.31\textwidth}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
 \includegraphics[width=\linewidth]{code/img_compress/compressed/buda_and_me_F99.51pct_k0032.jpeg}
-\caption{\(k = 10\)}
-\end{subfigure}\hfill
-\begin{subfigure}{0.31\textwidth}
+\caption{\(k = 32\)}
+\end{subfigure}\hspace{3mm}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
 \includegraphics[width=\linewidth]{code/img_compress/compressed/buda_and_me_F99.80pct_k0096.jpeg}
-\caption{\(k = 27\)}
-\end{subfigure}\hfill
-\begin{subfigure}{0.31\textwidth}
+\caption{\(k = 96\)}
+\end{subfigure}\hspace{3mm}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
 \includegraphics[width=\linewidth]{code/img_compress/compressed/buda_and_me_F99.90pct_k0187.jpeg}
-\caption{\(k = 50\)}
+\caption{\(k = 187\)}
 \end{subfigure}
 \vspace{2mm}
 \caption{Street photograph (original file of \(810.0\) KB). The approximations capture \(96.64\%\), \(99.03\%\), \(99.51\%\), \(99.80\%\) and \(99.90\%\) of the Frobenius norm, respectively.}
 \label{fig:pic}
-\end{figure}
 
-\begin{figure}[H]
-\centering
-\begin{subfigure}{0.31\textwidth}
+\vspace{4mm}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
 \includegraphics[width=\linewidth]{code/img_compress/images/the_kiss.jpeg}
 \caption{Original}
-\end{subfigure}\hfill
-\begin{subfigure}{0.31\textwidth}
+\end{subfigure}\hspace{3mm}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
 \includegraphics[width=\linewidth]{code/img_compress/compressed/the_kiss_F96.64pct_k0001.jpeg}
 \caption{\(k = 1\)}
-\end{subfigure}\hfill
-\begin{subfigure}{0.31\textwidth}
+\end{subfigure}\hspace{3mm}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
 \includegraphics[width=\linewidth]{code/img_compress/compressed/the_kiss_F99.00pct_k0078.jpeg}
 \caption{\(k = 78\)}
 \end{subfigure}
+
 \vspace{2mm}
-\begin{subfigure}{0.31\textwidth}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
 \includegraphics[width=\linewidth]{code/img_compress/compressed/the_kiss_F99.50pct_k0228.jpeg}
 \caption{\(k = 228\)}
-\end{subfigure}\hfill
-\begin{subfigure}{0.31\textwidth}
+\end{subfigure}\hspace{3mm}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
 \includegraphics[width=\linewidth]{code/img_compress/compressed/the_kiss_F99.80pct_k0446.jpeg}
 \caption{\(k = 446\)}
-\end{subfigure}\hfill
-\begin{subfigure}{0.31\textwidth}
+\end{subfigure}\hspace{3mm}
+\begin{subfigure}[b]{0.21\textwidth}
 \centering
 \includegraphics[width=\linewidth]{code/img_compress/compressed/the_kiss_F99.90pct_k0592.jpeg}
 \caption{\(k = 592\)}
@@ -343,25 +344,30 @@ Seal & 1 & 96.74 & 25.31 & 0.24 & 53.7 \\
  & 4 & 99.57 & 9.29 & 0.98 & 70.2 \\
  & 10 & 99.80 & 6.27 & 2.44 & 90.0 \\
  & 24 & 99.90 & 4.44 & 5.85 & 113.6 \\
+\emph{original} & -- & 100 & 0 & 100 & 113.1 \\
 \hline
 Street photograph & 2 & 96.64 & 25.71 & 0.18 & 535.0 \\
  & 12 & 99.03 & 13.86 & 1.09 & 796.9 \\
  & 32 & 99.51 & 9.93 & 2.90 & 978.2 \\
  & 96 & 99.80 & 6.31 & 8.70 & 1211.8 \\
  & 187 & 99.90 & 4.47 & 16.94 & 1382.5 \\
+\emph{original} & -- & 100 & 0 & 100 & 810.0 \\
 \hline
 The Kiss & 1 & 96.64 & 25.71 & 0.16 & 242.9 \\
  & 78 & 99.00 & 14.10 & 12.17 & 711.2 \\
  & 228 & 99.50 & 9.98 & 35.58 & 974.1 \\
  & 446 & 99.80 & 6.31 & 69.61 & 1048.5 \\
  & 592 & 99.90 & 4.46 & 92.39 & 1060.5 \\
+\emph{original} & -- & 100 & 0 & 100 & 720.1 \\
 \hline
 \end{tabular}
-\caption{Compression of the three images. The error is \(\|A - A_{k}\|_{F}/\|A\|_{F}\), the ratio is \(k(m+n+1)/(mn)\) and the last column is the size of the compressed JPEG file.}
+\caption{Compression of the three images. The error is \(\|A - A_{k}\|_{F}/\|A\|_{F}\), the ratio is \(k(m+n+1)/(mn)\) and the last column is the size of the compressed JPEG file. The last row of each image corresponds to the original image.}
 \label{tab:imgs}
 \end{table}
 
-As we can see, the three images behave in a very different way. For \(k = 1\) (or \(k = 2\)) the compressed image is a matrix of very low rank, the product of a column by a row, so it only shows horizontal and vertical bands. The seal is recognizable with \(k = 4\) and already looks good with \(k = 10\), which only needs \(2.4\%\) of the numbers of the original image. The street photograph needs around \(k = 32\) to be recognizable, and with \(k = 96\), which is \(8.7\%\) of the numbers, it is hard to tell it from the original. The Kiss is the hardest one: with \(k = 78\), which is \(12\%\) of the numbers, the figures are visible but all the details of the golden pattern are lost, and the compression ratio is \(35.6\%\) with \(k = 228\) and \(92.4\%\) with \(k = 592\), so in practice there is almost no saving. This is what we expect from an image with so many small details, where the singular values decrease slowly, as Figure~\ref{fig:capt} shows.
+The three images behave differently, depending on the level of detail and variation in the original photos, the \(k\) needed to have the required \% of detail captures varies. As we can see in Table~\ref{tab:imgs}, the seal is the one that requires the lowest \(k\), \(10\) to reach acceptable quality. This is due to the aformentioned simplicity of the image, a smooth background and a simple palette of colours. My photograph with Buda takes \(k=32\) intead to reach a similar quality, and with \(k=187\), almost 8 times more than the seal, it reaches the \(99.9\%\) of the Frobenius norm. Finally for The Kiss, the most complex of the three images, it takes \(k=592\) to reach the same quality, 24 times more than the seal and 3 times more than my picture with Buda. But from a visual point of view, the painting is recognizable with \(k=78\) already.
+
+On a further note, we see that the sizes of the compressed JPEG files are not actually that small, and even larger with not-so-large \(k\). This is caused by the compression algorithm of JPEG, needed to save the image after applying the SVD, so the own JPEG compression is applied after the SVD compression.
 
 \begin{figure}[H]
 \centering
@@ -370,9 +376,118 @@ As we can see, the three images behave in a very different way. For \(k = 1\) (o
 \label{fig:capt}
 \end{figure}
 
-Finally, notice that the compression ratio refers to the numbers that are needed to store the SVD, and not to the size of the JPEG files, since JPEG applies its own compression. The JPEG files are smaller than the original one only for small \(k\): up to \(k = 10\) for the seal (\(90.0\) KB against \(113.1\) KB), up to \(k = 12\) for the street photograph (\(796.9\) KB against \(810.0\) KB) and up to \(k = 78\) for \emph{The Kiss} (\(711.2\) KB against \(720.1\) KB). For larger \(k\) they are larger than the original, for instance \(1060.5\) KB for \emph{The Kiss} with \(k = 592\).
+In Figure~\ref{fig:capt} we can see how the content of each picture affects the captured percentage and the error as a function of \(k\). For \(k \geq 1109\) the error of The Kiss is again smaller than the one of my photograph. This is caused by the smaller size of the painting, an image of \(m \times n\) pixels has at most \(\min(m,n)\) singular values, so the error becomes \(0\) at \(k = 717\) for the seal, \(k = 1280\) for The Kiss and \(k = 1932\) for my photograph, and it drops quickly when \(k\) gets close to these values. However, these values of \(k\) are useless for compression, since storing the SVD already needs more numbers than the original image when \(k > mn/(m+n+1)\), that is, for \(k \geq 411\) (seal), \(k \geq 641\) (The Kiss) and \(k \geq 1104\) (my photograph).
 
 \section{Principal component analysis (PCA)}
 \label{sec:pca}
+
+\subsection{Introduction: PCA via the SVD}
+
+The idea of PCA is to describe a data set with a few new variables, the principal components, that keep most of its variance. They are orthogonal directions ordered by the variance of the data along them, and they are the eigenvectors of the covariance matrix of the centred data, \(C_{X} = XX^{T}/(n-1)\), where \(X\) has the variables in its rows and the observations in its columns. The eigenvalue \(\lambda_{i}\) is the variance of the \(i\)-th component, and \(\lambda_{i}/\sum_{j}\lambda_{j}\) is the portion of the total variance that it explains.
+
+Instead of building \(C_{X}\), which is numerically unstable, we compute the SVD of \(Y = X^{T}/\sqrt{n-1} = USV^{T}\). Since \(Y^{T}Y = C_{X}\), we have \(\lambda_{i} = s_{i}^{2}\), the columns of \(V\) are the principal components, and \(V^{T}X\) is the data in the new coordinates. When the variables have different units, they are also divided by their standard deviation, and \(C_{X}\) becomes the correlation matrix.
+
+\subsection{Implementation and number of principal components}
+
+The program with tag \texttt{pca} centres the variables (and standardizes them for the correlation matrix), builds \(Y\) and computes its reduced SVD. From it, the program obtains the variance of each principal component, the portion of the total variance that it explains, the accumulated portion, the standard deviation and the data in the new coordinates. The complete output is in \texttt{code/pca/results.txt}.
+
+To decide how many principal components are needed, the program uses three rules:
+\begin{itemize}
+    \item \textbf{Kaiser rule.} Keep the components whose variance is larger than the mean variance. For the correlation matrix the mean is \(1\), so the rule keeps the components with \(\lambda_{i} \geq 1\), that is, the components that explain more variance than a single original variable.
+    \item \textbf{3/4 of the total variance rule.} Keep the smallest number of components that explains at least \(75\%\) of the total variance.
+    \item \textbf{Scree plot.} Plot the variances \(\lambda_{i}\) in decreasing order and keep the components before the ``elbow'', the point where the curve becomes flat. This rule is visual, and therefore somewhat subjective.
+\end{itemize}
+
+\subsection{Results for \texttt{example.dat}}
+
+This data set contains \(16\) observations (rows) of \(4\) variables (columns), so \(X\) is the transpose of the matrix in the file. Table~\ref{tab:pcaex} shows the results of the PCA with the covariance and the correlation matrices.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{c@{\hspace{3em}}ccc@{\hspace{3em}}ccc}
+\hline
+ & \multicolumn{3}{c}{Covariance matrix} & \multicolumn{3}{c}{Correlation matrix} \\
+PC & \(\lambda_{i}\) & portion (\%) & std. dev. & \(\lambda_{i}\) & portion (\%) & std. dev. \\
+\hline
+1 & 9.324 & 66.98 & 3.054 & 2.430 & 60.76 & 1.559 \\
+2 & 2.212 & 15.89 & 1.487 & 0.961 & 24.03 & 0.980 \\
+3 & 1.873 & 13.45 & 1.368 & 0.465 & 11.62 & 0.682 \\
+4 & 0.512 & 3.68 & 0.716 & 0.144 & 3.60 & 0.379 \\
+\hline
+\end{tabular}
+\caption{PCA of \texttt{example.dat}: variance, portion of the total variance and standard deviation of each principal component.}
+\label{tab:pcaex}
+\end{table}
+
+In both cases the portions of the four principal components add up to \(100\%\). The data written in the new PCA coordinates is in \texttt{results.txt} and in the files \texttt{example\_cov.csv} and \texttt{example\_corr.csv}. For the covariance matrix, the first principal component is approximately \(-0.60\,x_{1} - 0.11\,x_{2} + 0.61\,x_{3} + 0.52\,x_{4}\), so it is large when \(x_{3}\) and \(x_{4}\) are large and \(x_{1}\) is small. This splits the data into two groups: the first \(8\) observations have negative values in this component and the last \(8\) have positive values. With the same reasoning, the second principal component mostly measures the variable \(x_{2}\); the third one, approximately \(-0.71\,x_{1} + 0.54\,x_{2} - 0.32\,x_{3} - 0.33\,x_{4}\), is large when \(x_{2}\) is large and \(x_{1}\) is small; and the fourth one, approximately \(0.05\,x_{1} + 0.02\,x_{2} + 0.68\,x_{3} - 0.73\,x_{4}\), is the difference between \(x_{3}\) and \(x_{4}\). These last two components explain only \(13.45\%\) and \(3.68\%\) of the variance.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{code/pca/scree_example.png}
+\caption{Scree plots of \texttt{example.dat} for the covariance (left) and the correlation (right) matrices. The dashed line is the mean variance used by the Kaiser rule.}
+\label{fig:screeex}
+\end{figure}
+
+The number of components depends on the rule. The Kaiser rule keeps only one component in both cases, although for the correlation matrix the second variance, \(0.961\), is very close to \(1\). The 3/4 rule needs two components in both cases, since the first one explains less than \(75\%\) of the variance (\(66.98\%\) and \(60.76\%\)) and the first two explain more (\(82.87\%\) and \(84.79\%\)). In the scree plots of Figure~\ref{fig:screeex}, the elbow is clear for the covariance matrix after the first component, while for the correlation matrix the curve decreases more regularly and the elbow is less clear. Therefore, we conclude that one or two principal components are enough to explain this data set, and two of them already explain more than \(80\%\) of the variance.
+
+\subsection{Results for \texttt{RCsGoff.csv}}
+
+The file \texttt{RCsGoff.csv} contains the amount of \(58581\) genes (the variables, in the rows) measured in \(20\) samples (the observations, in the columns), which correspond to several days with two or three replicates each. Here the PCA is done with the covariance matrix, so \(X\) is the matrix of the file and \(Y\) has size \(20 \times 58581\). The program writes the file \texttt{RCsGoff\_PCA.csv}, with one row per sample and the columns \texttt{Sample,\allowbreak PC1,\allowbreak\dots,\allowbreak PC20,\allowbreak Variance}, where \texttt{PCi} is the coordinate of the sample in the \(i\)-th principal component, and the \texttt{Variance} of the row \(i\) is the portion of the total variance of the \(i\)-th principal component. Table~\ref{tab:pcagoff} shows the variance of all the principal components.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{ccccc}
+\hline
+PC & variance & portion (\%) & accum. (\%) & std. dev. \\
+\hline
+1 & \(2.755 \cdot 10^{11}\) & 72.2991 & 72.2991 & \(5.248 \cdot 10^{5}\) \\
+2 & \(6.014 \cdot 10^{10}\) & 15.7845 & 88.0836 & \(2.452 \cdot 10^{5}\) \\
+3 & \(2.549 \cdot 10^{10}\) & 6.6889 & 94.7724 & \(1.596 \cdot 10^{5}\) \\
+4 & \(1.100 \cdot 10^{10}\) & 2.8874 & 97.6598 & \(1.049 \cdot 10^{5}\) \\
+5 & \(4.672 \cdot 10^{9}\) & 1.2263 & 98.8861 & \(6.835 \cdot 10^{4}\) \\
+6 & \(1.758 \cdot 10^{9}\) & 0.4613 & 99.3474 & \(4.192 \cdot 10^{4}\) \\
+7 & \(1.382 \cdot 10^{9}\) & 0.3627 & 99.7101 & \(3.718 \cdot 10^{4}\) \\
+8 & \(6.003 \cdot 10^{8}\) & 0.1575 & 99.8676 & \(2.450 \cdot 10^{4}\) \\
+9 & \(1.569 \cdot 10^{8}\) & 0.0412 & 99.9088 & \(1.253 \cdot 10^{4}\) \\
+10 & \(1.195 \cdot 10^{8}\) & 0.0314 & 99.9402 & \(1.093 \cdot 10^{4}\) \\
+11 & \(4.471 \cdot 10^{7}\) & 0.0117 & 99.9519 & \(6.687 \cdot 10^{3}\) \\
+12 & \(4.050 \cdot 10^{7}\) & 0.0106 & 99.9626 & \(6.364 \cdot 10^{3}\) \\
+13 & \(3.904 \cdot 10^{7}\) & 0.0102 & 99.9728 & \(6.248 \cdot 10^{3}\) \\
+14 & \(3.087 \cdot 10^{7}\) & 0.0081 & 99.9809 & \(5.556 \cdot 10^{3}\) \\
+15 & \(1.971 \cdot 10^{7}\) & 0.0052 & 99.9861 & \(4.440 \cdot 10^{3}\) \\
+16 & \(1.665 \cdot 10^{7}\) & 0.0044 & 99.9905 & \(4.080 \cdot 10^{3}\) \\
+17 & \(1.532 \cdot 10^{7}\) & 0.0040 & 99.9945 & \(3.915 \cdot 10^{3}\) \\
+18 & \(1.125 \cdot 10^{7}\) & 0.0030 & 99.9974 & \(3.354 \cdot 10^{3}\) \\
+19 & \(9.755 \cdot 10^{6}\) & 0.0026 & \(\approx 100\) & \(3.123 \cdot 10^{3}\) \\
+20 & \(5.049 \cdot 10^{-18}\) & \(1.325 \cdot 10^{-27}\) & 100 & \(2.247 \cdot 10^{-9}\) \\
+\hline
+\end{tabular}
+\caption{PCA of \texttt{RCsGoff.csv} with the covariance matrix: all the principal components.}
+\label{tab:pcagoff}
+\end{table}
+
+
+
+The first two principal components explain \(72.2991\%\) and \(15.7845\%\) of the variance, the values given in the statement of the project. The last component has variance \(0\) (about \(10^{-18}\)), because after centring, the \(20\) observations have zero mean, so \(X\) has rank at most \(19\). Figure~\ref{fig:pcagoff} shows the samples in the plane of the first two principal components. The replicates of the same day are close to each other, and the days form clear groups: days \(0\) and \(2\) are together, days \(1\) and \(11\) are far from the rest in the second component, and days \(4\) and \(18\) are close to each other.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/pca/RCsGoff_PC1_PC2.png}
+\caption{First two principal components.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{code/pca/scree_RCsGoff.png}
+\caption{Scree plot.}
+\end{subfigure}
+\caption{PCA of \texttt{RCsGoff.csv} with the covariance matrix.}
+\label{fig:pcagoff}
+\end{figure}
+
+The Kaiser rule keeps three components, the 3/4 rule keeps two, since the first one explains \(72.30\%\) of the variance, just below \(75\%\), and the scree plot has its elbow at the third or the fourth component. Therefore, two or three principal components are enough to explain this data set: with \(2\) components instead of the \(58581\) original variables we keep \(88\%\) of the variance, and with \(3\) almost \(95\%\).
 
 \end{document}

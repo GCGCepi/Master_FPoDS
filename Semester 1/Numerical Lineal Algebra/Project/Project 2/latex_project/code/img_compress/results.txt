@@ -1,5 +1,5 @@
 ==============================================================================
-fat_seal: 717 x 960 pixels, 3 channels, original file 113.1 KB
+chubby_seal: 717 x 960 pixels, 3 channels, original file 113.1 KB
 ==============================================================================
  target capt. %     k  captured %   error %   ratio %   file KB
              96     1       96.74     25.31      0.24      53.7
