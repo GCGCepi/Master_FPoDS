@@ -63,6 +63,24 @@ The delivery is a \texttt{.zip} file that contains this report (the PDF and the 
 \section{The PageRank vector}
 \label{sec:pagerank}
 
+\subsection{The link matrix}
+\label{sec:linkmatrix}
+
+A network of \(n\) web pages can be seen as a directed graph, where the pages are the nodes and the links are the edges. It is stored in the \emph{link matrix} \(G = (g_{ij}) \in \mathbb{R}^{n \times n}\), where \(g_{ij} = 1\) if the page \(j\) has a link to the page \(i\), and \(g_{ij} = 0\) otherwise. In this way, the column \(j\) contains the outgoing links of the page \(j\), and its sum
+\[
+    n_{j} = \sum_{i=1}^{n} g_{ij}
+\]
+is the number of outgoing links of the page. A page with \(n_{j} = 0\) is called a \emph{dangling} page.
+
+The network \texttt{p2p-Gnutella30.mtx} has \(n = 36682\) pages and \(88328\) links, that is, about \(2.4\) links per page. Figure~\ref{fig:spy} shows the position of the nonzero entries of \(G\).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{code/link_matrix/link_matrix.png}
+\caption{Nonzero entries of the link matrix \(G\) of \texttt{p2p-Gnutella30.mtx}. Each dot is a link from the page of its column to the page of its row.}
+\label{fig:spy}
+\end{figure}
+
 % The PR score, the matrices A = GD and M_m = (1-m)A + mS, dangling nodes, damping factor m = 0.15.
 
 \section{Power method with sparse matrices}

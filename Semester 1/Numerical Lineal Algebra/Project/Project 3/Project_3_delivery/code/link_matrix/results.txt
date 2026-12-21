@@ -1,0 +1,8 @@
+pages n = 36682
+links (nonzero entries of G) = 88328
+density nnz / n^2 = 6.564e-05
+mean number of links per page = 2.408
+dangling pages (n_j = 0) = 229
+maximum out-degree = 54, maximum in-degree = 54
+pages without incoming links = 26960
+memory of G as a dense matrix of float64 = 10.03 GiB
