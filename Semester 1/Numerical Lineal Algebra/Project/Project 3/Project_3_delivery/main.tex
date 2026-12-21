@@ -1,0 +1,83 @@
+% !TEX root = main.tex
+% Project 3 - Numerical Linear Algebra: PageRank implementations
+% Style: defs.tex (unchanged). English layer added below.
+\PassOptionsToPackage{english}{babel} % defs.tex loads babel[catalan]; make English available too
+\input{defs}
+
+%% ---- English layer on top of defs.tex (same look as the Catalan environments) ----
+\selectlanguage{english}
+
+\theoremstyle{break}\theoremsymbol{\(\sslash\)}\theoremheaderfont{\bfseries}\theorembodyfont{\upshape}\theoremprework{\vspace{1.5mm}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\theoremsymbol{\ensuremath{\square}}
+
+%% ---- Running header (from page 2 on; the title page has no header) ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Guillem Calvo}
+\fancyhead[C]{Numerical Linear Algebra}
+\fancyhead[R]{Project 3}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\usepackage{subcaption} % sub-figures (only used in this file)
+
+\title{Project 3}
+\author{Guillem Calvo}
+\date{22 December 2026}
+
+\begin{document}
+\selectlanguage{english}
+
+%% ---- Title page ----
+\pagenumbering{roman}
+\begin{titlepage}
+\centering
+\vspace*{4cm}
+\rule{\textwidth}{0.07cm}\\[0.4cm]
+{\Huge \bfseries Project 3}\\[0.4cm]
+\rule{\textwidth}{0.07cm}\\[2cm]
+{\Large Numerical Linear Algebra}\\[2.5cm]
+{\Large Guillem Calvo}\\[0.4cm]
+{\large UB id: 23500820}\\[2cm]
+{\large 22 December 2026}
+\vfill
+\end{titlepage}
+
+\newpage
+\pagenumbering{arabic}
+
+% Opening paragraphs (no heading): what PageRank is and what the project does.
+
+\section{Project structure}
+\label{sec:delivery}
+
+The delivery is a \texttt{.zip} file that contains this report (the PDF and the \LaTeX{} files that produce it, \texttt{main.tex} and \texttt{defs.tex}) and a folder called \texttt{code}. The code is not written in the report; every program has a \emph{tag}, and its files are in the subfolder of \texttt{code} with the same name. For instance, the program with tag \texttt{pr\_power} is in \texttt{code/pr\_power/}. Each subfolder contains the script, the data that it reads and the results that it produces (text files and figures), so that everything in the report can be reproduced by running the script of the corresponding tag.
+
+\section{The PageRank vector}
+\label{sec:pagerank}
+
+% The PR score, the matrices A = GD and M_m = (1-m)A + mS, dangling nodes, damping factor m = 0.15.
+
+\section{Power method with sparse matrices}
+\label{sec:power}
+
+% Ex 1, tag pr_power.
+
+\section{Power method without storing matrices}
+\label{sec:nostore}
+
+% Ex 2, tag pr_nostore.
+
+\section{Comparison of the two implementations}
+\label{sec:comparison}
+
+% Same PR vector? Iterations, time and memory of each method.
+
+\end{document}
