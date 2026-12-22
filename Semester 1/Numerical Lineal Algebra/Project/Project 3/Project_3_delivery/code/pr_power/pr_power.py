@@ -6,8 +6,8 @@ A = G D, where G is the link matrix (g_ij = 1 if page j links to page i) and D h
 (0 for dangling pages). M_m is dense, so it is never built: the product M_m x is computed as
 (1 - m) A x + e (z^T x), with z_j = m/n (page with links) or 1/n (dangling page).
 
-Data: p2p-Gnutella30.mtx (SuiteSparse Matrix Collection), in this folder. Each entry "i j" of the
-file is a link from page i to page j, so G is the transpose of the matrix stored in the file.
+Data: p2p-Gnutella30.mtx (SuiteSparse Matrix Collection), in this folder. After the size line,
+each line "j i" of the file is a link from page j to page i, that is, g_ij = 1.
 
 Run:  python pr_power.py
 Writes results.txt and pr_vector.csv (page, score) in this folder.
@@ -22,7 +22,7 @@ import scipy.sparse as sp
 m = 0.15
 tol = 1e-10
 
-# the file stores a link i -> j as the entry (i, j): transposed, so that g_ij = 1 if j links to i
+# link matrix: g_ij = 1 if page j links to page i
 G = sp.csc_matrix(sio.mmread("p2p-Gnutella30.mtx").T, dtype=float)
 n = G.shape[0]
 nj = np.asarray(G.sum(axis=0)).ravel()                     # out-degrees
