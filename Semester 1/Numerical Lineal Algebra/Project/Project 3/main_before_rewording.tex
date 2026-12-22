@@ -1,0 +1,164 @@
+% !TEX root = main.tex
+% Project 3 - Numerical Linear Algebra: PageRank implementations
+% Style: defs.tex (unchanged). English layer added below.
+\PassOptionsToPackage{english}{babel} % defs.tex loads babel[catalan]; make English available too
+\input{defs}
+
+%% ---- English layer on top of defs.tex (same look as the Catalan environments) ----
+\selectlanguage{english}
+
+\theoremstyle{break}\theoremsymbol{\(\sslash\)}\theoremheaderfont{\bfseries}\theorembodyfont{\upshape}\theoremprework{\vspace{1.5mm}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\theoremsymbol{\ensuremath{\square}}
+
+%% ---- Running header (from page 2 on; the title page has no header) ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Guillem Calvo}
+\fancyhead[C]{Numerical Linear Algebra}
+\fancyhead[R]{Project 3}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\usepackage{subcaption} % sub-figures (only used in this file)
+
+\title{Project 3}
+\author{Guillem Calvo}
+\date{22 December 2026}
+
+\begin{document}
+\selectlanguage{english}
+
+%% ---- Title page ----
+\pagenumbering{roman}
+\begin{titlepage}
+\centering
+\vspace*{4cm}
+\rule{\textwidth}{0.07cm}\\[0.4cm]
+{\Huge \bfseries Project 3}\\[0.4cm]
+\rule{\textwidth}{0.07cm}\\[2cm]
+{\Large Numerical Linear Algebra}\\[2.5cm]
+{\Large Guillem Calvo}\\[0.4cm]
+{\large UB id: 23500820}\\[2cm]
+{\large 22 December 2026}
+\vfill
+\end{titlepage}
+
+\newpage
+\pagenumbering{arabic}
+
+% Opening paragraphs (no heading): what PageRank is and what the project does.
+
+\section{Project structure}
+\label{sec:delivery}
+
+The delivery is a \texttt{.zip} file that contains this report (the PDF and the \LaTeX{} files that produce it, \texttt{main.tex} and \texttt{defs.tex}) and a folder called \texttt{code}. The code is not written in the report; every program has a \emph{tag}, and its files are in the subfolder of \texttt{code} with the same name. For instance, the program with tag \texttt{pr\_power} is in \texttt{code/pr\_power/}. Each subfolder contains the script, the data that it reads and the results that it produces (text files and figures), so that everything in the report can be reproduced by running the script of the corresponding tag.
+
+\section{The PageRank vector}
+\label{sec:pagerank}
+
+\subsection{The link matrix}
+\label{sec:linkmatrix}
+
+A network of \(n\) web pages can be seen as a directed graph, where the pages are the nodes and the links are the edges. It is stored in the \emph{link matrix} \(G = (g_{ij}) \in \mathbb{R}^{n \times n}\), where \(g_{ij} = 1\) if the page \(j\) has a link to the page \(i\), and \(g_{ij} = 0\) otherwise. In this way, the column \(j\) contains the outgoing links of the page \(j\), and its sum
+\[
+    n_{j} = \sum_{i=1}^{n} g_{ij}
+\]
+is the number of outgoing links of the page. A page with \(n_{j} = 0\) is called a \emph{dangling} page.
+
+The network \texttt{p2p-Gnutella30.mtx} has \(n = 36682\) pages and \(88328\) links, that is, about \(2.4\) links per page. Figure~\ref{fig:spy} shows the position of the nonzero entries of \(G\).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{code/link_matrix/link_matrix.png}
+\caption{Nonzero entries of the link matrix \(G\) of \texttt{p2p-Gnutella30.mtx}. Each dot is a link from the page of its column to the page of its row.}
+\label{fig:spy}
+\end{figure}
+
+\subsection{The PageRank vector of \(M_{m}\)}
+\label{sec:mm}
+
+PageRank (PR) gives each page a score that measures its importance. The idea is that a page divides its score among the pages that it links to, so being linked by an important page with few links is worth a lot. In matrix form, this means looking for a vector \(x\) with \(x = GDx\), where \(D\) is the diagonal matrix with entries \(1/n_{j}\) (and \(0\) for the dangling pages).
+
+As it is, this problem may have no solution, or more than one. For this reason we use the matrix
+\[
+    M_{m} = (1-m)\,GD + e z^{T}, \qquad m = 0.15,
+\]
+where \(e\) is the vector of ones and \(z_{j}\) is \(m/n\) for a page with links and \(1/n\) for a dangling one. It can be read as a visitor who usually follows a link of the current page, and sometimes, or when there is no link to follow, jumps to any page at random. The PR vector is the eigenvector of \(M_{m}\) of eigenvalue \(1\), normalized so that its entries add up to \(1\).
+
+The program with tag \texttt{pr\_power} computes it with the power method: starting from \(x_{0} = e/n\), it repeats \(x_{k+1} = M_{m}x_{k}\) until \(\|x_{k+1}-x_{k}\|_{\infty} < 10^{-10}\). The matrix \(M_{m}\) has no zero entries, so it is never built. The program only stores the sparse matrix \(GD\) and the vector \(z\), and computes each product as
+\[
+    M_{m}x = (1-m)\,GDx + e\,(z^{T}x).
+\]
+
+The method converges in \(47\) iterations, and the final vector satisfies \(\|M_{m}x - x\|_{\infty} \approx 3.9 \cdot 10^{-11}\). Its entries go from \(4.4 \cdot 10^{-6}\) to \(1.4 \cdot 10^{-3}\), while the average score is \(1/n \approx 2.7 \cdot 10^{-5}\). Table~\ref{tab:top} shows the five pages with the highest score. The number of incoming links does not decide the order by itself: the second page has only \(10\) of them, while the fifth one has \(30\). The complete vector is in \texttt{code/pr\_power/pr\_vector.csv}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccc}
+\hline
+Position & Page & Score & Incoming links \\
+\hline
+1 & 31804 & \(1.442 \cdot 10^{-3}\) & 54 \\
+2 & 31367 & \(1.326 \cdot 10^{-3}\) & 10 \\
+3 & 24974 & \(1.263 \cdot 10^{-3}\) & 10 \\
+4 & 9476 & \(1.116 \cdot 10^{-3}\) & 10 \\
+5 & 29642 & \(1.103 \cdot 10^{-3}\) & 30 \\
+\hline
+\end{tabular}
+\caption{The five pages with the highest PageRank score, numbered as in the data file.}
+\label{tab:top}
+\end{table}
+
+\section{Power method without storing matrices}
+\label{sec:nostore}
+
+For a very large network, even the sparse matrix \(GD\) may not fit in memory. The program with tag \texttt{pr\_nostore} runs the power method without building any matrix, in three steps.
+\begin{enumerate}
+    \item The matrix \(G\) is stored by columns, as two vectors: one with the row indices of its nonzero entries, and one that marks where each column starts. From them we get, for each page \(j\), the set \(L_{j}\) of the indices \(i\) with \(g_{ij} = 1\), that is, the pages that \(j\) links to.
+    \item The number of links \(n_{j}\) is the length of \(L_{j}\).
+    \item We iterate \(x_{k+1} = M_{m}x_{k}\) until \(\|x_{k+1} - x_{k}\|_{\infty} < 10^{-10}\), computing each product with a loop over the pages.
+\end{enumerate}
+
+The product starts from \(x_{k+1} = 0\). For a dangling page \(j\), the amount \((x_{k})_{j}/n\) is added to every entry. Otherwise, \((x_{k})_{j}/n_{j}\) is added to the entries \(i \in L_{j}\). At the end, the vector is replaced by
+\[
+x_{k+1} \leftarrow (1-m)\,x_{k+1} + \frac{m}{n}\,e.
+\]
+This gives \(M_{m}x_{k}\) because the entries of \(x_{k}\) add up to \(1\).
+
+The method converges in \(47\) iterations. The vector is saved in the file \texttt{pr\_vector.csv}, in the folder \texttt{code/pr\_nostore}.
+
+\section{Comparison of the two implementations}
+\label{sec:comparison}
+
+Both programs run the same power method and only differ in how each product \(M_{m}x_{k}\) is computed. Table~\ref{tab:comparison} summarizes the results.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcc}
+        \hline
+        & \texttt{pr\_power} & \texttt{pr\_nostore} \\
+        \hline
+        Stored & \(GD\) and \(z\) & \(L_{j}\) and \(n_{j}\) \\
+        Product & sparse matrix times vector & loop over the pages \\
+        Iterations & \(47\) & \(47\) \\
+        Time of the iterations & \(0.016\) s & \(0.89\) s \\
+        \hline
+    \end{tabular}
+    \caption{Comparison of the two implementations, with tolerance \(10^{-10}\).}
+    \label{tab:comparison}
+\end{table}
+
+The number of iterations is the same, and so is the PageRank vector: the largest difference between their entries is about \(1.6 \cdot 10^{-17}\), at the level of rounding errors.
+
+The difference is in the time, as the version without matrices is about \(55\) times slower. The sparse product runs in compiled code, while the loop runs step by step in Python.
+
+In exchange, the second version needs less information: instead of one value \(1/n_{j}\) for each link, it only keeps one number \(n_{j}\) for each page. In this network the saving is small, and Python lists take more space than the arrays of a sparse matrix, so \(L_{j}\) would have to be stored as arrays to benefit from it. For this network, which fits easily in memory, \texttt{pr\_power} is the better choice.
+
+\end{document}

@@ -5,7 +5,8 @@ Description of the link matrix G of p2p-Gnutella30.mtx and picture of its sparsi
 Convention (statement of the project): g_ij = 1 if page j has a link to page i, so the
 out-degree of page j is n_j = sum_i g_ij (sum of column j), and page j is dangling if n_j = 0.
 
-Data: p2p-Gnutella30.mtx (SuiteSparse Matrix Collection), in this folder.
+Data: p2p-Gnutella30.mtx (SuiteSparse Matrix Collection), in this folder. Each entry "i j" of the
+file is a link from page i to page j, so G is the transpose of the matrix stored in the file.
 
 Run:  python link_matrix.py
 Writes results.txt and link_matrix.png in this folder.
@@ -20,7 +21,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-G = sp.csc_matrix(sio.mmread("p2p-Gnutella30.mtx"))
+# the file stores a link i -> j as the entry (i, j): transposed, so that g_ij = 1 if j links to i
+G = sp.csc_matrix(sio.mmread("p2p-Gnutella30.mtx").T)
 n = G.shape[0]
 nj = np.asarray(G.sum(axis=0)).ravel()        # out-degrees (column sums)
 indeg = np.asarray(G.sum(axis=1)).ravel()     # in-degrees (row sums)

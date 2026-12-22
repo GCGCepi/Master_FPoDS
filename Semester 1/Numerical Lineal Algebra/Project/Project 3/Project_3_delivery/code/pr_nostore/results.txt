@@ -1,0 +1,19 @@
+m = 0.15, tol = 1e-10
+pages = 36682, links = 88328, dangling pages = 26960
+iterations = 12
+last ||x_(k+1) - x_k||_inf = 2.540e-11
+sum of x = 1.000000000000020
+||x - x(pr_power)||_inf = 1.681e-18
+
+ten pages with the highest score (numbered as in the .mtx file)
+rank   page        score
+   1    433  2.541646e-04
+   2   1424  1.491593e-04
+   3   7513  1.282314e-04
+   4   5084  1.271911e-04
+   5    315  1.235679e-04
+   6   2221  1.220053e-04
+   7   3053  1.209436e-04
+   8   3765  1.196406e-04
+   9    726  1.123854e-04
+  10   3717  1.113236e-04

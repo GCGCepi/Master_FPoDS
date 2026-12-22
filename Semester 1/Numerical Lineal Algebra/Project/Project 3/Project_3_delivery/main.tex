@@ -53,12 +53,20 @@
 \newpage
 \pagenumbering{arabic}
 
-% Opening paragraphs (no heading): what PageRank is and what the project does.
+\section*{Requirements}
+
+The programs are written in Python 3 and use the packages NumPy, SciPy and Matplotlib, the last one only to draw the figure. Each program reads the file \texttt{p2p-Gnutella30.mtx} from its own folder. To compare the two vectors, \texttt{pr\_power} has to be run before \texttt{pr\_nostore}.
+
+\section*{Introduction}
+
+A web search may find many pages, so which one should be shown first? PageRank answers this question using only the links between pages, giving a higher score to the pages that receive links from other important pages.
+
+This report shows the computation of the PageRank vector of a network with the power method, in two ways. The first one uses sparse matrices and the second one does not store any matrix, and then both are compared.
 
 \section{Project structure}
 \label{sec:delivery}
 
-The delivery is a \texttt{.zip} file that contains this report (the PDF and the \LaTeX{} files that produce it, \texttt{main.tex} and \texttt{defs.tex}) and a folder called \texttt{code}. The code is not written in the report; every program has a \emph{tag}, and its files are in the subfolder of \texttt{code} with the same name. For instance, the program with tag \texttt{pr\_power} is in \texttt{code/pr\_power/}. Each subfolder contains the script, the data that it reads and the results that it produces (text files and figures), so that everything in the report can be reproduced by running the script of the corresponding tag.
+The delivery is a \texttt{.zip} file. It contains this report, that is, the PDF together with the \LaTeX{} files that produce it (\texttt{main.tex} and \texttt{defs.tex}), and a folder called \texttt{code} with three programs: \texttt{link\_matrix}, \texttt{pr\_power} and \texttt{pr\_nostore}. The PDF does not contain the code. Instead, every program has a \emph{tag}, and its files are in the subfolder of \texttt{code} with the same name, so for example the program with tag \texttt{pr\_power} is in \texttt{code/pr\_power/}. Each subfolder contains the script, the data that it reads and the results that it produces (text files and figures). Then, to reproduce anything in the report, it is enough to run the script of the corresponding tag.
 
 \section{The PageRank vector}
 \label{sec:pagerank}
@@ -66,36 +74,103 @@ The delivery is a \texttt{.zip} file that contains this report (the PDF and the 
 \subsection{The link matrix}
 \label{sec:linkmatrix}
 
-A network of \(n\) web pages can be seen as a directed graph, where the pages are the nodes and the links are the edges. It is stored in the \emph{link matrix} \(G = (g_{ij}) \in \mathbb{R}^{n \times n}\), where \(g_{ij} = 1\) if the page \(j\) has a link to the page \(i\), and \(g_{ij} = 0\) otherwise. In this way, the column \(j\) contains the outgoing links of the page \(j\), and its sum
+A network of \(n\) web pages can be seen as a directed graph, where the pages are the nodes and the links are the edges. To work with it using the tools of linear algebra, it is stored in the \emph{link matrix} \(G = (g_{ij}) \in \mathbb{R}^{n \times n}\), where \(g_{ij} = 1\) if the page \(j\) has a link to the page \(i\), and \(g_{ij} = 0\) otherwise. That is, the column \(j\) contains the outgoing links of the page \(j\), so its sum
 \[
     n_{j} = \sum_{i=1}^{n} g_{ij}
 \]
-is the number of outgoing links of the page. A page with \(n_{j} = 0\) is called a \emph{dangling} page.
+is the number of outgoing links of that page. A page with \(n_{j} = 0\) is called a \emph{dangling} page.
 
-The network \texttt{p2p-Gnutella30.mtx} has \(n = 36682\) pages and \(88328\) links, that is, about \(2.4\) links per page. Figure~\ref{fig:spy} shows the position of the nonzero entries of \(G\).
+This project works with the network \texttt{p2p-Gnutella30.mtx}, which has \(n = 36682\) pages and \(88328\) links, that is, about \(2.4\) links per page. The file has to be read carefully, since each of its entries \((i, j)\) is a link from the page \(i\) to the page \(j\). Therefore, \(G\) is the transpose of the matrix stored in the file. With this, \(26960\) of the pages are dangling. But what does such a matrix look like? Figure~\ref{fig:spy} shows the position of its nonzero entries.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.6\textwidth]{code/link_matrix/link_matrix.png}
 \caption{Nonzero entries of the link matrix \(G\) of \texttt{p2p-Gnutella30.mtx}. Each dot is a link from the page of its column to the page of its row.}
 \label{fig:spy}
+\vspace{-4mm} % less space after the figure
 \end{figure}
 
-% The PR score, the matrices A = GD and M_m = (1-m)A + mS, dangling nodes, damping factor m = 0.15.
+\subsection{The PageRank vector of \(M_{m}\)}
+\label{sec:mm}
 
-\section{Power method with sparse matrices}
-\label{sec:power}
+The aim of PageRank (PR) is to give each page a score that measures its importance. The intuitive idea behind it is that a page shares its score among the pages that it links to, so a link from an important page with few links is worth a lot. In matrix form, this means looking for a vector \(x\) such that \(x = GDx\), where \(D\) is the diagonal matrix with entries \(1/n_{j}\) (and \(0\) for the dangling pages).
 
-% Ex 1, tag pr_power.
+Does such a vector always exist, and is it the only one? Not necessarily. When there are dangling pages, this problem may have no nonzero solution, and when the network is disconnected, it may have more than one independent solution. This is the reason to introduce the matrix
+\[
+    M_{m} = (1-m)\,GD + e z^{T}, \qquad m = 0.15,
+\]
+where \(e\) is the vector of ones and \(z_{j}\) is \(m/n\) for a page with links and \(1/n\) for a dangling one. It can be understood through a visitor who usually follows a link of the current page but who sometimes, or whenever there is no link to follow, jumps to any page at random. Then, the PR vector is the eigenvector of \(M_{m}\) of eigenvalue \(1\), normalized so that its entries add up to \(1\).
+
+To compute it, the program with tag \texttt{pr\_power} uses the power method, which starts from \(x_{0} = e/n\) and repeats \(x_{k+1} = M_{m}x_{k}\) until \(\|x_{k+1}-x_{k}\|_{\infty} < 10^{-10}\). Notice that \(M_{m}\) has no zero entries, so it is never built. It is enough to store the sparse matrix \(GD\) and the vector \(z\), and to compute each product as
+\[
+    M_{m}x = (1-m)\,GDx + e\,(z^{T}x).
+\]
+
+The method converges in \(12\) iterations, and the final vector satisfies \(\|M_{m}x - x\|_{\infty} \approx 4.4 \cdot 10^{-12}\). Its entries go from \(2.0 \cdot 10^{-5}\) to \(2.5 \cdot 10^{-4}\), while the average score is \(1/n \approx 2.7 \cdot 10^{-5}\). Table~\ref{tab:top} shows the five pages with the highest score. Are these simply ordered by their number of incoming links? This is not the case, since the second page has \(40\) of them, while the third one has \(42\). The complete vector is in \texttt{code/pr\_power/pr\_vector.csv}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccc}
+\hline
+Position & Page & Score & Incoming links \\
+\hline
+1 & 433 & \(2.542 \cdot 10^{-4}\) & 54 \\
+2 & 1424 & \(1.492 \cdot 10^{-4}\) & 40 \\
+3 & 7513 & \(1.282 \cdot 10^{-4}\) & 42 \\
+4 & 5084 & \(1.272 \cdot 10^{-4}\) & 37 \\
+5 & 315 & \(1.236 \cdot 10^{-4}\) & 28 \\
+\hline
+\end{tabular}
+\caption{The five pages with the highest PageRank score, numbered as in the data file.}
+\label{tab:top}
+\vspace{-4mm} % less space after the table
+\end{table}
 
 \section{Power method without storing matrices}
 \label{sec:nostore}
 
-% Ex 2, tag pr_nostore.
+What happens if the network is so large that even the sparse matrix \(GD\) does not fit in memory? In that case the power method can be run without building any matrix, which is what the program with tag \texttt{pr\_nostore} does, following three steps.
+\begin{enumerate}
+    \item The matrix is never loaded. The program only takes from the data file two vectors that store \(G\): for each link, the page where it starts and the page where it ends. From them it obtains, for each page \(j\), the set
+    \[
+        L_{j} = \{\, i : g_{ij} = 1 \,\},
+    \]
+    that is, the pages that \(j\) links to. These are the pages that receive part of the score of \(j\), and not the pages that link to it.
+    \item The number of links \(n_{j}\) is the length of \(L_{j}\).
+    \item Finally, it iterates \(x_{k+1} = M_{m}x_{k}\) until \(\|x_{k+1} - x_{k}\|_{\infty} < 10^{-10}\), computing each product with a loop over the pages.
+\end{enumerate}
+
+Each product is computed as follows. It starts from \(x_{k+1} = 0\) and goes through the pages one by one. If the page \(j\) is dangling, the amount \((x_{k})_{j}/n\) is added to every entry, and otherwise \((x_{k})_{j}/n_{j}\) is added to the entries \(i \in L_{j}\). Finally, the vector is replaced by
+\[
+x_{k+1} \leftarrow (1-m)\,x_{k+1} + \frac{m}{n}\,e.
+\]
+This gives exactly \(M_{m}x_{k}\), because the entries of \(x_{k}\) add up to \(1\).
+
+As before, the method converges in \(12\) iterations. The vector is saved in the file \texttt{pr\_vector.csv}, in the folder \texttt{code/pr\_nostore}.
 
 \section{Comparison of the two implementations}
 \label{sec:comparison}
 
-% Same PR vector? Iterations, time and memory of each method.
+Both programs run the same power method, so the only difference between them is how they compute each product \(M_{m}x_{k}\). Table~\ref{tab:comparison} summarizes the results.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcc}
+        \hline
+        & \texttt{pr\_power} & \texttt{pr\_nostore} \\
+        \hline
+        Stored & \(GD\) and \(z\) & \(L_{j}\) and \(n_{j}\) \\
+        Product & sparse matrix times vector & loop over the pages \\
+        Iterations & \(12\) & \(12\) \\
+        \hline
+    \end{tabular}
+    \caption{Comparison of the two implementations, with tolerance \(10^{-10}\).}
+    \label{tab:comparison}
+\vspace{-4mm} % less space after the table
+\end{table}
+
+The number of iterations is the same, and so is the PageRank vector, as the largest difference between their entries is about \(1.7 \cdot 10^{-18}\), which is at the level of rounding errors.
+
+The difference is in what each program stores. The second version needs less information, because instead of one value \(1/n_{j}\) for each link, it only keeps one number \(n_{j}\) for each page.
 
 \end{document}
