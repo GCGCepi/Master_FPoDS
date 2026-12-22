@@ -1,0 +1,10 @@
+pages = 36682, links = 88328
+
+storing the matrix (GD and z): 1500124 bytes = 1.50 MB
+without matrices (L and n):    793496 bytes = 0.79 MB
+vectors x and y, both methods: 586912 bytes = 0.59 MB
+full matrix n x n, not built:  10764552992 bytes = 10.76 GB
+
+iterations: 12 and 12
+largest difference between the two vectors = 5.660e-17
+score of page 433 = 2.541646e-04

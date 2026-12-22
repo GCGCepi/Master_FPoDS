@@ -1,10 +1,6 @@
-% !TEX root = main.tex
-% Project 3 - Numerical Linear Algebra: PageRank implementations
-% Style: defs.tex (unchanged). English layer added below.
-\PassOptionsToPackage{english}{babel} % defs.tex loads babel[catalan]; make English available too
+\PassOptionsToPackage{english}{babel}
 \input{defs}
 
-%% ---- English layer on top of defs.tex (same look as the Catalan environments) ----
 \selectlanguage{english}
 
 \theoremstyle{break}\theoremsymbol{\(\sslash\)}\theoremheaderfont{\bfseries}\theorembodyfont{\upshape}\theoremprework{\vspace{1.5mm}}
@@ -17,7 +13,6 @@
 \newtheorem{remark}[theorem]{Remark}
 \theoremsymbol{\ensuremath{\square}}
 
-%% ---- Running header (from page 2 on; the title page has no header) ----
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{Guillem Calvo}
@@ -26,7 +21,7 @@
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
-\usepackage{subcaption} % sub-figures (only used in this file)
+\usepackage{subcaption}
 
 \title{Project 3}
 \author{Guillem Calvo}
@@ -35,7 +30,6 @@
 \begin{document}
 \selectlanguage{english}
 
-%% ---- Title page ----
 \pagenumbering{roman}
 \begin{titlepage}
 \centering
@@ -55,7 +49,7 @@
 
 \section*{Requirements}
 
-The programs are written in Python 3 and use the packages NumPy, SciPy and Matplotlib, the last one only to draw the figure. Each program reads the file \texttt{p2p-Gnutella30.mtx} from its own folder. To compare the two vectors, \texttt{pr\_power} has to be run before \texttt{pr\_nostore}.
+The main programs are written in Python 3 and use the packages NumPy, SciPy and Matplotlib, the last one only to draw the figure. Each program reads the file \texttt{p2p-Gnutella30.mtx} from its own folder. The program \texttt{memory\_c} is written in C. To compare the two vectors, \texttt{pr\_power} has to be run before \texttt{pr\_nostore}.
 
 \section*{Introduction}
 
@@ -66,7 +60,7 @@ This report shows the computation of the PageRank vector of a network with the p
 \section{Project structure}
 \label{sec:delivery}
 
-The delivery is a \texttt{.zip} file. It contains this report, that is, the PDF together with the \LaTeX{} files that produce it (\texttt{main.tex} and \texttt{defs.tex}), and a folder called \texttt{code} with three programs: \texttt{link\_matrix}, \texttt{pr\_power} and \texttt{pr\_nostore}. The PDF does not contain the code. Instead, every program has a \emph{tag}, and its files are in the subfolder of \texttt{code} with the same name, so for example the program with tag \texttt{pr\_power} is in \texttt{code/pr\_power/}. Each subfolder contains the script, the data that it reads and the results that it produces (text files and figures). Then, to reproduce anything in the report, it is enough to run the script of the corresponding tag.
+The delivery is a \texttt{.zip} file. It contains this report, that is, the PDF together with the \LaTeX{} files that produce it (\texttt{main.tex} and \texttt{defs.tex}), and a folder called \texttt{code} with four programs: \texttt{link\_matrix}, \texttt{pr\_power}, \texttt{pr\_nostore} and \texttt{memory\_c}. The PDF does not contain the code. Instead, every program has a \emph{tag}, and its files are in the subfolder of \texttt{code} with the same name, so for example the program with tag \texttt{pr\_power} is in \texttt{code/pr\_power/}. Each subfolder contains the script, the data that it reads and the results that it produces (text files and figures). Then, to reproduce anything in the report, it is enough to run the script of the corresponding tag.
 
 \section{The PageRank vector}
 \label{sec:pagerank}
@@ -87,7 +81,7 @@ This project works with the network \texttt{p2p-Gnutella30.mtx}, which has \(n =
 \includegraphics[width=0.6\textwidth]{code/link_matrix/link_matrix.png}
 \caption{Nonzero entries of the link matrix \(G\) of \texttt{p2p-Gnutella30.mtx}. Each dot is a link from the page of its column to the page of its row.}
 \label{fig:spy}
-\vspace{-4mm} % less space after the figure
+\vspace{-4mm}
 \end{figure}
 
 \subsection{The PageRank vector of \(M_{m}\)}
@@ -123,7 +117,7 @@ Position & Page & Score & Incoming links \\
 \end{tabular}
 \caption{The five pages with the highest PageRank score, numbered as in the data file.}
 \label{tab:top}
-\vspace{-4mm} % less space after the table
+\vspace{-4mm}
 \end{table}
 
 \section{Power method without storing matrices}
@@ -166,11 +160,11 @@ Both programs run the same power method, so the only difference between them is 
     \end{tabular}
     \caption{Comparison of the two implementations, with tolerance \(10^{-10}\).}
     \label{tab:comparison}
-\vspace{-4mm} % less space after the table
+\vspace{-4mm}
 \end{table}
 
 The number of iterations is the same, and so is the PageRank vector, as the largest difference between their entries is about \(1.7 \cdot 10^{-18}\), which is at the level of rounding errors.
-Table~\ref{tab:first} shows the first ten coordinates of the vector obtained by each program.
+Table~\ref{tab:first} shows the first five coordinates of the vector obtained by each program.
 
 \begin{table}[H]
     \centering
@@ -183,16 +177,11 @@ Table~\ref{tab:first} shows the first ten coordinates of the vector obtained by 
         \(3\) & \(2.3423 \cdot 10^{-5}\) & \(2.3423 \cdot 10^{-5}\) \\
         \(4\) & \(4.6855 \cdot 10^{-5}\) & \(4.6855 \cdot 10^{-5}\) \\
         \(5\) & \(3.7803 \cdot 10^{-5}\) & \(3.7803 \cdot 10^{-5}\) \\
-        \(6\) & \(2.3423 \cdot 10^{-5}\) & \(2.3423 \cdot 10^{-5}\) \\
-        \(7\) & \(2.5528 \cdot 10^{-5}\) & \(2.5528 \cdot 10^{-5}\) \\
-        \(8\) & \(5.9582 \cdot 10^{-5}\) & \(5.9582 \cdot 10^{-5}\) \\
-        \(9\) & \(2.3423 \cdot 10^{-5}\) & \(2.3423 \cdot 10^{-5}\) \\
-        \(10\) & \(3.6826 \cdot 10^{-5}\) & \(3.6826 \cdot 10^{-5}\) \\
         \hline
     \end{tabular}
-    \caption{First ten coordinates of the PageRank vector.}
+    \caption{First five coordinates of the PageRank vector.}
     \label{tab:first}
-\vspace{-4mm} % less space after the table
+\vspace{-4mm}
 \end{table}
 
 Finally, Table~\ref{tab:top10} ranks the ten pages with the highest score, which are the same for both programs.
@@ -203,23 +192,41 @@ Finally, Table~\ref{tab:top10} ranks the ten pages with the highest score, which
         \hline
         Page & Score & Incoming links \\
         \hline
-        433 & \(2.542 \cdot 10^{-4}\) & 54 \\
-        1424 & \(1.492 \cdot 10^{-4}\) & 40 \\
-        7513 & \(1.282 \cdot 10^{-4}\) & 42 \\
-        5084 & \(1.272 \cdot 10^{-4}\) & 37 \\
-        315 & \(1.236 \cdot 10^{-4}\) & 28 \\
-        2221 & \(1.220 \cdot 10^{-4}\) & 25 \\
-        3053 & \(1.209 \cdot 10^{-4}\) & 32 \\
-        3765 & \(1.196 \cdot 10^{-4}\) & 30 \\
-        726 & \(1.124 \cdot 10^{-4}\) & 23 \\
-        3717 & \(1.113 \cdot 10^{-4}\) & 27 \\
+        433 & \(0.000254\) & 54 \\
+        1424 & \(0.000149\) & 40 \\
+        7513 & \(0.000128\) & 42 \\
+        5084 & \(0.000127\) & 37 \\
+        315 & \(0.000124\) & 28 \\
+        2221 & \(0.000122\) & 25 \\
+        3053 & \(0.000121\) & 32 \\
+        3765 & \(0.000120\) & 30 \\
+        726 & \(0.000112\) & 23 \\
+        3717 & \(0.000111\) & 27 \\
         \hline
     \end{tabular}
     \caption{The ten pages with the highest PageRank score, numbered as in the data file, from highest to lowest.}
     \label{tab:top10}
-\vspace{-4mm} % less space after the table
+\vspace{-4mm}
 \end{table}
 
-The difference is in what each program stores. The second version needs less information, because instead of one value \(1/n_{j}\) for each link, it only keeps one number \(n_{j}\) for each page.
+The difference is in what each program stores. The second version needs less information, because instead of one value \(1/n_{j}\) for each link, it only keeps one number \(n_{j}\) for each page. Let's look at the memory taken by each storage in C. The program with tag \texttt{memory\_c} computes it.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lc}
+        \hline
+        Storage & Memory \\
+        \hline
+        Matrix (\(GD\) and \(z\)) & \(1.50\) MB \\
+        Without matrices (\(L_{j}\) and \(n_{j}\)) & \(0.79\) MB \\
+        Full \(n \times n\) matrix (not built) & \(10.76\) GB \\
+        \hline
+    \end{tabular}
+    \caption{Memory taken by each storage in C.}
+    \label{tab:memory}
+\vspace{-4mm}
+\end{table}
+
+The version without matrices needs about half the memory. Still, both methods don't requite the full \(n \times n \) matrix that weights over \(10GB\). As the task mentions, the advantage of not saving \(G\), \(D\) and \(z\) would be even greater for a much larger network.
 
 \end{document}
